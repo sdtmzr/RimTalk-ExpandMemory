@@ -8,71 +8,71 @@ namespace RimTalk.MemoryPatch
 {
     public class RimTalkMemoryPatchSettings : ModSettings
     {
-        // 四层记忆容量设置
-        public int maxActiveMemories = 6;        // ABM 容量固定为6
-        public int maxSituationalMemories = 20;  // SCM 容量
-        public int maxEventLogMemories = 50;     // ELS 容量
-        // CLPA 无限制
+        // Four-layer memory capacity settings
+        public int maxActiveMemories = 6;        // ABM capacity fixed at 6
+        public int maxSituationalMemories = 20;  // SCM capacity
+        public int maxEventLogMemories = 50;     // ELS capacity
+        // CLPA unlimited
         
-        // 衰减速率设置
-        public float scmDecayRate = 0.01f;   // SCM 衰减率（1% 每小时）
-        public float elsDecayRate = 0.005f;  // ELS 衰减率（0.5% 每小时）
-        public float clpaDecayRate = 0.001f; // CLPA 衰减率（0.1% 每小时）
+        // Decay rate settings
+        public float scmDecayRate = 0.01f;   // SCM decay rate (1% per hour)
+        public float elsDecayRate = 0.005f;  // ELS decay rate (0.5% per hour)
+        public float clpaDecayRate = 0.001f; // CLPA decay rate (0.1% per hour)
         
-        // 总结设置
-        public bool enableDailySummarization = true;  // 启用每日总结
-        public int summarizationHour = 0;             // 总结触发时间（游戏小时）
-        public bool useAISummarization = true;        // 使用 AI 总结
-        public int maxSummaryLength = 80;             // 最大总结长度
+        // Summary settings
+        public bool enableDailySummarization = true;  // Enable daily summary
+        public int summarizationHour = 0;             // Summary trigger time (game hour)
+        public bool useAISummarization = true;        // Use AI summary
+        public int maxSummaryLength = 80;             // Max summary length
         
-        // CLPA 归档设置（归属于AI总结功能）
-        public bool enableAutoArchive = true;         // 启用 CLPA 自动归档
-        public int archiveIntervalDays = 7;           // 归档间隔天数（3-30天）
-        public int maxArchiveMemories = 30;           // CLPA 最大容量（超过后自动清理最旧的）
+        // CLPA archive settings (belongs to AI summary feature)
+        public bool enableAutoArchive = true;         // Enable CLPA auto-archive
+        public int archiveIntervalDays = 7;           // Archive interval days (3-30 days)
+        public int maxArchiveMemories = 30;           // CLPA max capacity (oldest will be cleaned up if exceeded)
 
-        // === 独立 AI 配置 ===
-        public bool useRimTalkAIConfig = true;        // 优先使用 RimTalk 的 AI 配置（默认开启）
-        public string independentApiKey = "";         // 独立 API Key
-        public string independentApiUrl = "";         // 独立 API URL
-        public string independentModel = "gpt-3.5-turbo";  // 独立模型
-        public string independentProvider = "OpenAI"; // 独立提供商（OpenAI/Google）
+        // === Independent AI config ===
+        public bool useRimTalkAIConfig = true;        // Prefer RimTalk AI config (enabled by default)
+        public string independentApiKey = "";         // Independent API Key
+        public string independentApiUrl = "";         // Independent API URL
+        public string independentModel = "gpt-3.5-turbo";  // Independent model
+        public string independentProvider = "OpenAI"; // Independent provider (OpenAI/Google)
         
-        // UI 设置
+        // UI settings
         public bool enableMemoryUI = true;
         
-        // 记忆类型开关
-        public bool enableActionMemory = true;        // 行动记忆（工作、战斗）
-        public bool enableConversationMemory = true;  // 对话记忆（RimTalk对话内容）
+        // Memory type switches
+        public bool enableActionMemory = true;        // Action memory (work, combat)
+        public bool enableConversationMemory = true;  // Conversation memory (RimTalk conversation content)
         
-        // === Pawn状态常识自动生成 ===
-        public bool enablePawnStatusKnowledge = true;  // 自动生成新人/老人状态常识
+        // === Pawn status knowledge auto-generation ===
+        public bool enablePawnStatusKnowledge = true;  // Auto-generate new/old member status knowledge
 
-        // === 对话缓存设置 ===
-        public bool enableConversationCache = true;   // 启用对话缓存
-        public int conversationCacheSize = 100;       // 缓存大小（50-500）
-        public int conversationCacheExpireDays = 7;   // 过期天数（1-30）
+        // === Conversation cache settings ===
+        public bool enableConversationCache = true;   // Enable conversation cache
+        public int conversationCacheSize = 100;       // Cache size (50-500)
+        public int conversationCacheExpireDays = 7;   // Expiry days (1-30)
 
-        // === 动态注入设置 ===
-        public bool useDynamicInjection = true;       // 使用动态注入（默认开启）
-        public int maxInjectedMemories = 10;          // 最大注入记忆数量
-        public int maxInjectedKnowledge = 5;          // 最大注入常识数量
+        // === Dynamic injection settings ===
+        public bool useDynamicInjection = true;       // Use dynamic injection (enabled by default)
+        public int maxInjectedMemories = 10;          // Max injected memories
+        public int maxInjectedKnowledge = 5;          // Max injected knowledge
         
-        // 动态注入权重配置
-        public float weightTimeDecay = 0.3f;          // 时间衰减权重
-        public float weightImportance = 0.3f;         // 重要性权重
-        public float weightKeywordMatch = 0.4f;       // 关键词匹配权重
+        // Dynamic injection weight config
+        public float weightTimeDecay = 0.3f;          // Time decay weight
+        public float weightImportance = 0.3f;         // Importance weight
+        public float weightKeywordMatch = 0.4f;       // Keyword match weight
         
-        // 注入阈值设置
-        public float memoryScoreThreshold = 0.15f;    // 记忆评分阈值（低于此分数不注入）
-        public float knowledgeScoreThreshold = 0.1f;  // 常识评分阈值（低于此分数不注入）
+        // Injection threshold settings
+        public float memoryScoreThreshold = 0.15f;    // Memory score threshold (below this will not inject)
+        public float knowledgeScoreThreshold = 0.1f;  // Knowledge score threshold (below this will not inject)
         
-        // === 常识库权重配置 ===
-        public float knowledgeBaseScore = 0.05f;      // 基础分系数（固定为0.05，不提供UI配置）
-        public float knowledgeJaccardWeight = 0.7f;   // Jaccard相似度权重
-        public float knowledgeTagWeight = 0.3f;       // 标签匹配权重
-        public float knowledgeMatchBonus = 0.08f;     // 每个匹配关键词加分（固定，不提供UI配置）
+        // === Knowledge base weight config ===
+        public float knowledgeBaseScore = 0.05f;      // Base score coefficient (fixed at 0.05, not configurable in UI)
+        public float knowledgeJaccardWeight = 0.7f;   // Jaccard similarity weight
+        public float knowledgeTagWeight = 0.3f;       // Tag match weight
+        public float knowledgeMatchBonus = 0.08f;     // Bonus per matched keyword (fixed, not configurable in UI)
 
-        // UI折叠状态（不保存到存档）
+        // UI foldout states (not saved to file)
         private static bool expandDynamicInjection = true;
         private static bool expandMemoryCapacity = false;
         private static bool expandDecayRates = false;
@@ -84,50 +84,50 @@ namespace RimTalk.MemoryPatch
         {
             base.ExposeData();
             
-            // 四层记忆容量
+            // Four-layer memory capacity
             Scribe_Values.Look(ref maxActiveMemories, "fourLayer_maxActiveMemories", 6);
             Scribe_Values.Look(ref maxSituationalMemories, "fourLayer_maxSituationalMemories", 20);
             Scribe_Values.Look(ref maxEventLogMemories, "fourLayer_maxEventLogMemories", 50);
             
-            // 衰减速率
+            // Decay rates
             Scribe_Values.Look(ref scmDecayRate, "fourLayer_scmDecayRate", 0.01f);
             Scribe_Values.Look(ref elsDecayRate, "fourLayer_elsDecayRate", 0.005f);
             Scribe_Values.Look(ref clpaDecayRate, "fourLayer_clpaDecayRate", 0.001f);
             
-            // 总结设置
+            // Summary settings
             Scribe_Values.Look(ref enableDailySummarization, "fourLayer_enableDailySummarization", true);
             Scribe_Values.Look(ref summarizationHour, "fourLayer_summarizationHour", 0);
             Scribe_Values.Look(ref useAISummarization, "fourLayer_useAISummarization", true);
             Scribe_Values.Look(ref maxSummaryLength, "fourLayer_maxSummaryLength", 80);
             
-            // CLPA 归档设置
+            // CLPA archive settings
             Scribe_Values.Look(ref enableAutoArchive, "fourLayer_enableAutoArchive", true);
             Scribe_Values.Look(ref archiveIntervalDays, "fourLayer_archiveIntervalDays", 7);
             Scribe_Values.Look(ref maxArchiveMemories, "fourLayer_maxArchiveMemories", 30);
 
-        // === 独立 AI 配置 ===
+        // === Independent AI config ===
         Scribe_Values.Look(ref useRimTalkAIConfig, "ai_useRimTalkConfig", true);
         Scribe_Values.Look(ref independentApiKey, "ai_independentApiKey", "");
         Scribe_Values.Look(ref independentApiUrl, "ai_independentApiUrl", "");
         Scribe_Values.Look(ref independentModel, "ai_independentModel", "gpt-3.5-turbo");
         Scribe_Values.Look(ref independentProvider, "ai_independentProvider", "OpenAI");
         
-        // UI 设置
+        // UI settings
         Scribe_Values.Look(ref enableMemoryUI, "memoryPatch_enableMemoryUI", true);
         
-        // 记忆类型开关
+        // Memory type switches
         Scribe_Values.Look(ref enableActionMemory, "memoryPatch_enableActionMemory", true);
         Scribe_Values.Look(ref enableConversationMemory, "memoryPatch_enableConversationMemory", true);
         
-        // Pawn状态常识
+        // Pawn status knowledge
         Scribe_Values.Look(ref enablePawnStatusKnowledge, "pawnStatus_enablePawnStatusKnowledge", true);
 
-        // 对话缓存设置
+        // Conversation cache settings
         Scribe_Values.Look(ref enableConversationCache, "cache_enableConversationCache", true);
         Scribe_Values.Look(ref conversationCacheSize, "cache_conversationCacheSize", 100);
         Scribe_Values.Look(ref conversationCacheExpireDays, "cache_conversationCacheExpireDays", 7);
         
-        // 动态注入设置
+        // Dynamic injection settings
         Scribe_Values.Look(ref useDynamicInjection, "dynamic_useDynamicInjection", true);
         Scribe_Values.Look(ref maxInjectedMemories, "dynamic_maxInjectedMemories", 10);
         Scribe_Values.Look(ref maxInjectedKnowledge, "dynamic_maxInjectedKnowledge", 5);
@@ -137,7 +137,7 @@ namespace RimTalk.MemoryPatch
         Scribe_Values.Look(ref memoryScoreThreshold, "dynamic_memoryScoreThreshold", 0.15f);
         Scribe_Values.Look(ref knowledgeScoreThreshold, "dynamic_knowledgeScoreThreshold", 0.1f);
         
-        // 常识库权重配置
+        // Knowledge base weight config
         Scribe_Values.Look(ref knowledgeBaseScore, "knowledge_baseScore", 0.05f);
         Scribe_Values.Look(ref knowledgeJaccardWeight, "knowledge_jaccardWeight", 0.7f);
         Scribe_Values.Look(ref knowledgeTagWeight, "knowledge_tagWeight", 0.3f);
@@ -148,24 +148,24 @@ namespace RimTalk.MemoryPatch
         {
             Listing_Standard listingStandard = new Listing_Standard();
             
-            // 使用滚动视图以容纳所有内容
+            // Use scroll view to contain all content
             Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 1600f);
             Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
             listingStandard.Begin(viewRect);
 
-            // === 常识库管理 ===
+            // === Knowledge base management ===
             Text.Font = GameFont.Medium;
-            listingStandard.Label("常识库管理");
+            listingStandard.Label("Common sense library management");
             Text.Font = GameFont.Small;
             
             GUI.color = Color.gray;
-            listingStandard.Label("常识库可用于向AI注入世界观、背景知识等通用信息");
+            listingStandard.Label("The common sense library can be used to inject general information such as worldview and background knowledge into AI");
             GUI.color = Color.white;
             
             listingStandard.Gap(6f);
             
             Rect knowledgeButtonRect = listingStandard.GetRect(35f);
-            if (Widgets.ButtonText(knowledgeButtonRect, "打开常识库管理"))
+            if (Widgets.ButtonText(knowledgeButtonRect, "Open common sense library management"))
             {
                 OpenCommonKnowledgeDialog();
             }
@@ -173,72 +173,72 @@ namespace RimTalk.MemoryPatch
             listingStandard.Gap();
             listingStandard.GapLine();
 
-            // === 动态注入设置 ===
+            // === Dynamic injection settings ===
             DrawCollapsibleSection(
                 listingStandard,
-                "动态注入系统",
+                "Dynamic injection system",
                 ref expandDynamicInjection,
                 () => DrawDynamicInjectionSettings(listingStandard)
             );
 
-            // === 容量设置 ===
+            // === Capacity settings ===
             DrawCollapsibleSection(
                 listingStandard,
-                "四层记忆容量",
+                "Four-layer memory capacity",
                 ref expandMemoryCapacity,
                 () => DrawMemoryCapacitySettings(listingStandard)
             );
 
-            // === 衰减设置 ===
+            // === Decay settings ===
             DrawCollapsibleSection(
                 listingStandard,
-                "记忆衰减速率",
+                "Memory attenuation rate",
                 ref expandDecayRates,
                 () => DrawDecaySettings(listingStandard)
             );
 
-            // === 总结设置 ===
+            // === Summary settings ===
             DrawCollapsibleSection(
                 listingStandard,
-                "AI 自动总结",
+                "AI Automatic summary",
                 ref expandSummarization,
                 () => DrawSummarizationSettings(listingStandard)
             );
 
-            // === AI 配置 ===
+            // === AI config ===
             if (useAISummarization)
             {
                 DrawCollapsibleSection(
                     listingStandard,
-                    "AI API 配置",
+                    "AI API configuration",
                     ref expandAIConfig,
                     () => DrawAIConfigSettings(listingStandard)
                 );
             }
 
-            // === 记忆类型开关 ===
+            // === Memory type switches ===
             DrawCollapsibleSection(
                 listingStandard,
-                "记忆类型",
+                "Memory type",
                 ref expandMemoryTypes,
                 () => DrawMemoryTypesSettings(listingStandard)
             );
 
-            // 调试工具
+            // Debugging tools
             listingStandard.Gap();
             Text.Font = GameFont.Small;
             GUI.color = new Color(1f, 0.9f, 0.7f);
-            listingStandard.Label("调试工具：");
+            listingStandard.Label("Debugging tools:");
             GUI.color = Color.white;
             
             Rect previewButtonRect = listingStandard.GetRect(35f);
-            if (Widgets.ButtonText(previewButtonRect, "打开注入内容预览器"))
+            if (Widgets.ButtonText(previewButtonRect, "Open the injection content previewer"))
             {
                 Find.WindowStack.Add(new RimTalk.Memory.Debug.Dialog_InjectionPreview());
             }
             
             GUI.color = Color.gray;
-            listingStandard.Label("实时查看将要注入给AI的记忆和常识（需进入游戏）");
+            listingStandard.Label("View in real time the memories and knowledge to be injected into AI (enter the game required)");
             GUI.color = Color.white;
 
             listingStandard.End();
@@ -246,22 +246,22 @@ namespace RimTalk.MemoryPatch
         }
 
         /// <summary>
-        /// 绘制可折叠的设置区块
+        /// Draw a collapsible settings section
         /// </summary>
         private void DrawCollapsibleSection(Listing_Standard listing, string title, ref bool expanded, System.Action drawContent)
         {
             Rect headerRect = listing.GetRect(30f);
             
-            // 绘制背景
+            // Draw background
             Widgets.DrawBoxSolid(headerRect, new Color(0.2f, 0.2f, 0.2f, 0.5f));
             
-            // 绘制标题
+            // Draw title
             Text.Font = GameFont.Medium;
             Rect labelRect = new Rect(headerRect.x + 30f, headerRect.y + 3f, headerRect.width - 30f, headerRect.height);
             Widgets.Label(labelRect, title);
             Text.Font = GameFont.Small;
             
-            // 绘制展开/折叠图标
+            // Draw expand/collapse icon
             Rect iconRect = new Rect(headerRect.x + 5f, headerRect.y + 7f, 20f, 20f);
             if (Widgets.ButtonImage(iconRect, expanded ? TexButton.Collapse : TexButton.Reveal))
             {
@@ -270,7 +270,7 @@ namespace RimTalk.MemoryPatch
             
             listing.Gap(3f);
             
-            // 如果展开，绘制内容
+            // If expanded, draw content
             if (expanded)
             {
                 listing.Gap(3f);
@@ -282,43 +282,43 @@ namespace RimTalk.MemoryPatch
         }
 
         /// <summary>
-        /// 绘制动态注入设置
+        /// Draw dynamic injection settings
         /// </summary>
         private void DrawDynamicInjectionSettings(Listing_Standard listing)
         {
-            listing.CheckboxLabeled("启用动态记忆注入（推荐）", ref useDynamicInjection);
+            listing.CheckboxLabeled("Enable dynamic memory injection (recommended)", ref useDynamicInjection);
             
             if (useDynamicInjection)
             {
                 GUI.color = new Color(0.8f, 1f, 0.8f);
-                listing.Label("  根据时间、重要性和关键词匹配动态选择最相关的记忆和常识");
+                listing.Label("  Dynamically select the most relevant memories and knowledge based on time, importance, and keyword matching");
                 GUI.color = Color.white;
                 
                 listing.Gap();
                 
-                // === 注入数量配置 ===
-                listing.Label($"最大注入记忆数: {maxInjectedMemories}");
+                // === Injection quantity config ===
+                listing.Label($"Max injected memories: {maxInjectedMemories}");
                 maxInjectedMemories = (int)listing.Slider(maxInjectedMemories, 1, 20);
                 
-                listing.Label($"最大注入常识数: {maxInjectedKnowledge}");
+                listing.Label($"Max injected knowledge: {maxInjectedKnowledge}");
                 maxInjectedKnowledge = (int)listing.Slider(maxInjectedKnowledge, 1, 10);
                 
                 listing.Gap();
                 listing.GapLine();
                 
-                // === 左右分栏布局：记忆权重 | 常识权重 ===
+                // === Left/right column layout: memory weights | knowledge weights ===
                 Rect weightsRect = listing.GetRect(200f);
                 float columnWidth = (weightsRect.width - 20f) / 2f;
                 
-                // 左侧：记忆权重配置
+                // Left: memory weight config
                 Rect leftColumn = new Rect(weightsRect.x, weightsRect.y, columnWidth, weightsRect.height);
                 DrawMemoryWeightsColumn(leftColumn);
                 
-                // 右侧：常识权重配置
+                // Right: knowledge weight config
                 Rect rightColumn = new Rect(weightsRect.x + columnWidth + 20f, weightsRect.y, columnWidth, weightsRect.height);
                 DrawKnowledgeWeightsColumn(rightColumn);
                 
-                // 应用权重到系统
+                // Apply weights to system
                 DynamicMemoryInjection.Weights.TimeDecay = weightTimeDecay;
                 DynamicMemoryInjection.Weights.Importance = weightImportance;
                 DynamicMemoryInjection.Weights.KeywordMatch = weightKeywordMatch;
@@ -327,53 +327,53 @@ namespace RimTalk.MemoryPatch
             else
             {
                 GUI.color = Color.yellow;
-                listing.Label("  将使用静态注入（按层级顺序）");
+                listing.Label("  Will use static injection (by hierarchy order)");
                 GUI.color = Color.white;
             }
             
             listing.Gap();
             
-            // === 评分阈值配置 ===
+            // === Score threshold config ===
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(1f, 1f, 0.8f);
-            listing.Label("评分阈值（低于此分数不注入）:");
+            listing.Label("Score threshold (below this will not inject):");
             GUI.color = Color.white;
             Text.Font = GameFont.Small;
             
-            listing.Label($"  记忆评分阈值: {memoryScoreThreshold:P0}");
+            listing.Label($"  Memory score threshold: {memoryScoreThreshold:P0}");
             memoryScoreThreshold = listing.Slider(memoryScoreThreshold, 0f, 1f);
             
-            listing.Label($"  常识评分阈值: {knowledgeScoreThreshold:P0}");
+            listing.Label($"  Knowledge score threshold: {knowledgeScoreThreshold:P0}");
             knowledgeScoreThreshold = listing.Slider(knowledgeScoreThreshold, 0f, 1f);
         }
         
         /// <summary>
-        /// 绘制记忆权重配置列
+        /// Draw memory weight config column
         /// </summary>
         private void DrawMemoryWeightsColumn(Rect rect)
         {
             Listing_Standard listing = new Listing_Standard();
             listing.Begin(rect);
             
-            // 标题
+            // Title
             Text.Font = GameFont.Small;
             GUI.color = new Color(0.8f, 0.9f, 1f);
-            listing.Label("📝 记忆权重");
+            listing.Label("📝 Memory weights");
             GUI.color = Color.white;
             Text.Font = GameFont.Tiny;
             
             listing.Gap(3f);
             
-            // 时间权重
-            listing.Label($"时间衰减: {weightTimeDecay:P0}");
+            // Time weight
+            listing.Label($"Time decay: {weightTimeDecay:P0}");
             weightTimeDecay = listing.Slider(weightTimeDecay, 0f, 1f);
             
-            // 重要性
-            listing.Label($"重要性: {weightImportance:P0}");
+            // Importance
+            listing.Label($"Importance: {weightImportance:P0}");
             weightImportance = listing.Slider(weightImportance, 0f, 1f);
             
-            // 关键词匹配度
-            listing.Label($"关键词匹配: {weightKeywordMatch:P0}");
+            // Keyword match
+            listing.Label($"Keyword match: {weightKeywordMatch:P0}");
             weightKeywordMatch = listing.Slider(weightKeywordMatch, 0f, 1f);
             
             Text.Font = GameFont.Small;
@@ -381,33 +381,33 @@ namespace RimTalk.MemoryPatch
         }
         
         /// <summary>
-        /// 绘制常识权重配置列
+        /// Draw knowledge weight config column
         /// </summary>
         private void DrawKnowledgeWeightsColumn(Rect rect)
         {
             Listing_Standard listing = new Listing_Standard();
             listing.Begin(rect);
             
-            // 标题
+            // Title
             Text.Font = GameFont.Small;
             GUI.color = new Color(1f, 1f, 0.8f);
-            listing.Label("📘 常识权重");
+            listing.Label("📘 Knowledge weights");
             GUI.color = Color.white;
             Text.Font = GameFont.Tiny;
             
             listing.Gap(3f);
             
-            // 标签权重
-            listing.Label($"标签匹配: {knowledgeTagWeight:P0}");
+            // Tag weight
+            listing.Label($"Tag match: {knowledgeTagWeight:P0}");
             knowledgeTagWeight = listing.Slider(knowledgeTagWeight, 0f, 1f);
             
-            // 重要性（使用Jaccard权重，但显示为"重要性"）
-            listing.Label($"重要性: {knowledgeJaccardWeight:P0}");
+            // Importance (uses Jaccard weight, but shown as 'Importance')
+            listing.Label($"Importance: {knowledgeJaccardWeight:P0}");
             knowledgeJaccardWeight = listing.Slider(knowledgeJaccardWeight, 0f, 1f);
             
-            // 关键词匹配度（隐藏，使用固定值）
+            // Keyword match (hidden, uses fixed value)
             GUI.color = Color.gray;
-            listing.Label($"关键词匹配: 自动");
+            listing.Label($"Keyword match: Auto");
             GUI.color = Color.white;
             
             Text.Font = GameFont.Small;
@@ -415,99 +415,99 @@ namespace RimTalk.MemoryPatch
         }
         
         /// <summary>
-        /// 绘制记忆容量设置
+        /// Draw memory capacity settings
         /// </summary>
         private void DrawMemoryCapacitySettings(Listing_Standard listing)
         {
             GUI.color = Color.gray;
-            listing.Label($"ABM（超短期）: 6 条 (固定，不可调整)");
+            listing.Label($"ABM (ultra-short term): 6 items (fixed, not adjustable)");
             GUI.color = Color.white;
             
-            listing.Label($"SCM（短期）: {maxSituationalMemories} 条");
+            listing.Label($"SCM (short term): {maxSituationalMemories} items");
             maxSituationalMemories = (int)listing.Slider(maxSituationalMemories, 10, 50);
             
-            listing.Label($"ELS（中期）: {maxEventLogMemories} 条");
+            listing.Label($"ELS (mid term): {maxEventLogMemories} items");
             maxEventLogMemories = (int)listing.Slider(maxEventLogMemories, 20, 100);
             
             GUI.color = Color.gray;
-            listing.Label("CLPA（长期）: 无限制");
+            listing.Label("CLPA (long term): unlimited");
             GUI.color = Color.white;
         }
 
         /// <summary>
-        /// 绘制衰减速率设置
+        /// Draw decay rate settings
         /// </summary>
         private void DrawDecaySettings(Listing_Standard listing)
         {
-            listing.Label($"SCM（每小时）: {scmDecayRate:P1}");
+            listing.Label($"SCM (per hour): {scmDecayRate:P1}");
             scmDecayRate = listing.Slider(scmDecayRate, 0.001f, 0.05f);
             
-            listing.Label($"ELS（每小时）: {elsDecayRate:P1}");
+            listing.Label($"ELS (per hour): {elsDecayRate:P1}");
             elsDecayRate = listing.Slider(elsDecayRate, 0.0005f, 0.02f);
             
-            listing.Label($"CLPA（每小时）: {clpaDecayRate:P1}");
+            listing.Label($"CLPA (per hour): {clpaDecayRate:P1}");
             clpaDecayRate = listing.Slider(clpaDecayRate, 0.0001f, 0.01f);
         }
 
         /// <summary>
-        /// 绘制总结设置
+        /// Draw summary settings
         /// </summary>
         private void DrawSummarizationSettings(Listing_Standard listing)
         {
-            listing.CheckboxLabeled("启用ELS总结（SCM → ELS）", ref enableDailySummarization);
+            listing.CheckboxLabeled("Enable ELS summarization (SCM → ELS)", ref enableDailySummarization);
             
             if (enableDailySummarization)
             {
                 GUI.color = new Color(0.8f, 0.8f, 1f);
-                listing.Label($"  触发时间：每天 {summarizationHour}:00（游戏时间）");
+                listing.Label($"  Trigger time: every day at {summarizationHour}:00 (game time)");
                 GUI.color = Color.white;
                 summarizationHour = (int)listing.Slider(summarizationHour, 0, 23);
             }
             
             listing.Gap();
-            listing.Label($"最大总结长度: {maxSummaryLength} 字");
+            listing.Label($"Max summary length: {maxSummaryLength} characters");
             maxSummaryLength = (int)listing.Slider(maxSummaryLength, 50, 200);
 
             listing.Gap();
-            // CLPA 归档设置
-            listing.CheckboxLabeled("启用 CLPA 自动归档", ref enableAutoArchive);
+            // CLPA archive settings
+            listing.CheckboxLabeled("Enable CLPA auto-archive", ref enableAutoArchive);
             
             if (enableAutoArchive)
             {
                 GUI.color = new Color(0.8f, 1f, 0.8f);
-                listing.Label($"  归档间隔：每 {archiveIntervalDays} 天");
+                listing.Label($"  Archive interval: every {archiveIntervalDays} days");
                 GUI.color = Color.white;
                 archiveIntervalDays = (int)listing.Slider(archiveIntervalDays, 3, 30);
             }
         }
 
         /// <summary>
-        /// 绘制AI配置设置
+        /// Draw AI config settings
         /// </summary>
         private void DrawAIConfigSettings(Listing_Standard listing)
         {
-            listing.CheckboxLabeled("优先使用 RimTalk 的 AI 配置", ref useRimTalkAIConfig);
+            listing.CheckboxLabeled("Prefer RimTalk AI config", ref useRimTalkAIConfig);
             
             GUI.color = Color.gray;
             if (useRimTalkAIConfig)
             {
-                listing.Label("  将尝试读取 RimTalk Mod 的 API 配置");
-                listing.Label("  如果 RimTalk 未安装或未配置，将使用下方的独立配置");
+                listing.Label("  Will try to read RimTalk Mod's API config");
+                listing.Label("  If RimTalk is not installed or not configured, will use the independent config below");
             }
             else
             {
-                listing.Label("  将使用下方的独立配置，不依赖 RimTalk");
+                listing.Label("  Will use the independent config below, not relying on RimTalk");
             }
             GUI.color = Color.white;
             
             listing.Gap();
             
-            // 独立配置区域
+            // Independent config area
             GUI.color = new Color(1f, 1f, 0.8f);
-            listing.Label("=== 独立 AI 配置 ===");
+            listing.Label("=== Independent AI config ===");
             GUI.color = Color.white;
             
-            listing.Label("提供商：");
+            listing.Label("Provider:");
             Rect providerRect = listing.GetRect(30f);
             float buttonWidth = providerRect.width / 3f;
             
@@ -550,7 +550,7 @@ namespace RimTalk.MemoryPatch
             
             listing.Gap();
             
-            listing.Label("模型名称:");
+            listing.Label("Model name:");
             independentModel = listing.TextEntry(independentModel);
             
             GUI.color = Color.gray;
@@ -561,29 +561,29 @@ namespace RimTalk.MemoryPatch
         }
 
         /// <summary>
-        /// 绘制记忆类型设置
+        /// Draw memory type settings
         /// </summary>
         private void DrawMemoryTypesSettings(Listing_Standard listing)
         {
-            listing.CheckboxLabeled("行动记忆（工作、战斗）", ref enableActionMemory);
-            listing.CheckboxLabeled("对话记忆（RimTalk 对话）", ref enableConversationMemory);
+            listing.CheckboxLabeled("Action memory (work, combat)", ref enableActionMemory);
+            listing.CheckboxLabeled("Conversation memory (RimTalk conversation)", ref enableConversationMemory);
             
             listing.Gap();
             listing.GapLine();
             
-            listing.CheckboxLabeled("自动生成新人/老人状态常识", ref enablePawnStatusKnowledge);
+            listing.CheckboxLabeled("Auto-generate new/old member status knowledge", ref enablePawnStatusKnowledge);
             
             if (enablePawnStatusKnowledge)
             {
                 GUI.color = new Color(0.8f, 1f, 0.8f);
-                listing.Label("  根据殖民者加入时间自动生成状态常识");
-                listing.Label("  如：Alice是3天前加入的新成员，对殖民地历史不了解");
+                listing.Label("  Automatically generate status knowledge based on colonist join time");
+                listing.Label("  E.g.: Alice joined as a new member 3 days ago and is not familiar with colony history");
                 GUI.color = Color.white;
             }
             else
             {
                 GUI.color = Color.gray;
-                listing.Label("  禁用后，新成员可能会错误地谈论不属于他们经历的事件");
+                listing.Label("  If disabled, new members may incorrectly talk about events they did not experience");
                 GUI.color = Color.white;
             }
         }
@@ -592,14 +592,14 @@ namespace RimTalk.MemoryPatch
         {
             if (Current.Game == null)
             {
-                Messages.Message("需要进入游戏后才能管理常识库", MessageTypeDefOf.RejectInput, false);
+                Messages.Message("You need to enter the game to manage the common sense library", MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
             var memoryManager = Find.World.GetComponent<MemoryManager>();
             if (memoryManager == null)
             {
-                Messages.Message("无法找到记忆管理器", MessageTypeDefOf.RejectInput, false);
+                Messages.Message("Cannot find memory manager", MessageTypeDefOf.RejectInput, false);
                 return;
             }
 

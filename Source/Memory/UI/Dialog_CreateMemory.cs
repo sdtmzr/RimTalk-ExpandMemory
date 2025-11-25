@@ -6,7 +6,7 @@ using RimWorld;
 namespace RimTalk.Memory.UI
 {
     /// <summary>
-    /// 手动创建记忆的对话框
+    /// Dialog for manually creating a memory
     /// </summary>
     public class Dialog_CreateMemory : Window
     {
@@ -43,61 +43,61 @@ namespace RimTalk.Memory.UI
             Listing_Standard listing = new Listing_Standard();
             listing.Begin(inRect);
 
-            // 标题
+            // Title
             Text.Font = GameFont.Medium;
             string layerName = GetLayerDisplayName(targetLayer);
             string typeName = GetTypeDisplayName(memoryType);
-            listing.Label($"为 {pawn.LabelShort} 添加{typeName}到{layerName}");
+            listing.Label($"Add {typeName} to {layerName} for {pawn.LabelShort}");
             Text.Font = GameFont.Small;
             
             listing.Gap();
             listing.GapLine();
             listing.Gap();
 
-            // 记忆内容
+            // Memory content
             Rect contentLabelRect = listing.GetRect(24f);
-            Widgets.Label(contentLabelRect, "记忆内容：");
+            Widgets.Label(contentLabelRect, "Memory Content:");
             
             Rect contentRect = listing.GetRect(120f);
             contentText = GUI.TextArea(contentRect, contentText);
             
             listing.Gap();
 
-            // 标签（可选）
-            listing.Label("标签（用逗号分隔，可选）：");
+            // Tags (optional)
+            listing.Label("Tags (comma separated, optional):");
             tagsText = listing.TextEntry(tagsText);
             
             listing.Gap();
 
-            // 备注（可选）
-            listing.Label("备注（可选）：");
+            // Notes (optional)
+            listing.Label("Notes (optional):");
             notesText = listing.TextEntry(notesText);
             
             listing.Gap();
 
-            // 重要性滑块
-            listing.Label($"重要性：{importance:F2}");
+            // Importance slider
+            listing.Label($"Importance: {importance:F2}");
             importance = listing.Slider(importance, 0.1f, 1.0f);
             
             listing.Gap();
 
-            // 固定复选框
-            listing.CheckboxLabeled("固定此记忆（不会被自动删除或衰减）", ref isPinned);
+            // Pin checkbox
+            listing.CheckboxLabeled("Pin this memory (will not be auto-deleted or decayed)", ref isPinned);
             
             listing.Gap();
             listing.GapLine();
             listing.Gap();
 
-            // 操作按钮
+            // Action buttons
             Rect buttonRect = listing.GetRect(35f);
             float buttonWidth = (buttonRect.width - 10f) / 2f;
             
-            // 保存按钮
-            if (Widgets.ButtonText(new Rect(buttonRect.x, buttonRect.y, buttonWidth, buttonRect.height), "保存"))
+            // Save button
+            if (Widgets.ButtonText(new Rect(buttonRect.x, buttonRect.y, buttonWidth, buttonRect.height), "Save"))
             {
                 if (string.IsNullOrWhiteSpace(contentText))
                 {
-                    Messages.Message("记忆内容不能为空", MessageTypeDefOf.RejectInput);
+                    Messages.Message("Memory content cannot be empty", MessageTypeDefOf.RejectInput);
                 }
                 else
                 {
@@ -106,8 +106,8 @@ namespace RimTalk.Memory.UI
                 }
             }
             
-            // 取消按钮
-            if (Widgets.ButtonText(new Rect(buttonRect.x + buttonWidth + 10f, buttonRect.y, buttonWidth, buttonRect.height), "取消"))
+            // Cancel button
+            if (Widgets.ButtonText(new Rect(buttonRect.x + buttonWidth + 10f, buttonRect.y, buttonWidth, buttonRect.height), "Cancel"))
             {
                 Close();
             }
@@ -126,7 +126,7 @@ namespace RimTalk.Memory.UI
                 importance: importance
             );
 
-            // 添加标签
+            // Add tags
             if (!string.IsNullOrWhiteSpace(tagsText))
             {
                 string[] tags = tagsText.Split(',');
@@ -140,33 +140,33 @@ namespace RimTalk.Memory.UI
                 }
             }
 
-            // 添加备注
+            // Add notes
             if (!string.IsNullOrWhiteSpace(notesText))
             {
                 newMemory.notes = notesText.Trim();
             }
 
-            // 设置固定状态
+            // Set pin status
             newMemory.isPinned = isPinned;
 
-            // 添加"手动添加"标签
-            newMemory.AddTag("手动添加");
+            // Add "Manually Added" tag
+            newMemory.AddTag("Manually Added");
 
-            // 根据目标层级添加到相应的记忆列表
+            // Add to the corresponding memory list based on target layer
             switch (targetLayer)
             {
                 case MemoryLayer.EventLog:
                     memoryComp.EventLogMemories.Insert(0, newMemory);
-                    Messages.Message($"已将记忆添加到 {pawn.LabelShort} 的 ELS（中期记忆）", MessageTypeDefOf.TaskCompletion);
+                    Messages.Message($"Memory added to {pawn.LabelShort}'s ELS (Mid-term Memory)", MessageTypeDefOf.TaskCompletion);
                     break;
                     
                 case MemoryLayer.Archive:
                     memoryComp.ArchiveMemories.Insert(0, newMemory);
-                    Messages.Message($"已将记忆添加到 {pawn.LabelShort} 的 CLPA（长期记忆）", MessageTypeDefOf.TaskCompletion);
+                    Messages.Message($"Memory added to {pawn.LabelShort}'s CLPA (Long-term Memory)", MessageTypeDefOf.TaskCompletion);
                     break;
                     
                 default:
-                    Log.Warning($"[RimTalk Memory] 不支持手动添加到 {targetLayer} 层级");
+                    Log.Warning($"[RimTalk Memory] Manual addition to {targetLayer} layer is not supported");
                     break;
             }
         }
@@ -176,9 +176,9 @@ namespace RimTalk.Memory.UI
             switch (layer)
             {
                 case MemoryLayer.EventLog:
-                    return "ELS（中期记忆）";
+                    return "ELS (Mid-term Memory)";
                 case MemoryLayer.Archive:
-                    return "CLPA（长期记忆）";
+                    return "CLPA (Long-term Memory)";
                 default:
                     return layer.ToString();
             }
@@ -189,9 +189,9 @@ namespace RimTalk.Memory.UI
             switch (type)
             {
                 case MemoryType.Action:
-                    return "行动记忆";
+                    return "Action Memory";
                 case MemoryType.Conversation:
-                    return "对话记忆";
+                    return "Conversation Memory";
                 default:
                     return type.ToString();
             }

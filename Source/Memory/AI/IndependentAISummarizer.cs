@@ -66,7 +66,7 @@ namespace RimTalk.Memory.AI
             {
                 var settings = RimTalk.MemoryPatch.RimTalkMemoryPatchMod.Settings;
                 
-                // 优先使用独立配置
+                // Prefer using independent configuration
                 if (!settings.useRimTalkAIConfig || !TryLoadFromRimTalk())
                 {
                     apiKey = settings.independentApiKey;
@@ -74,7 +74,7 @@ namespace RimTalk.Memory.AI
                     model = settings.independentModel;
                     provider = settings.independentProvider;
                     
-                    // 如果 URL 为空，根据提供商设置默认值
+                    // If URL is empty, set default value based on provider
                     if (string.IsNullOrEmpty(apiUrl))
                     {
                         if (provider == "OpenAI")
@@ -91,7 +91,7 @@ namespace RimTalk.Memory.AI
                         }
                     }
                     
-                    // 验证配置
+                    // Validate configuration
                     if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(apiUrl))
                     {
                         Log.Warning("[AI] Configuration incomplete, using rule-based summary");
@@ -110,7 +110,7 @@ namespace RimTalk.Memory.AI
         }
 
         /// <summary>
-        /// 尝试从 RimTalk 加载配置（兼容模式）
+        /// Try to load configuration from RimTalk (compatibility mode)
         /// </summary>
         private static bool TryLoadFromRimTalk()
         {
@@ -281,42 +281,42 @@ namespace RimTalk.Memory.AI
         {
             var sb = new StringBuilder();
             
-            // 根据模板类型生成不同的提示词
+            // Generate different prompts based on template type
             if (template == "deep_archive")
             {
-                // 深度归档：更加精炼，关注核心特征和里程碑事件
-                sb.AppendLine($"请为殖民者 {pawn.LabelShort} 进行深度记忆归档。");
-                sb.AppendLine("\n以下是已总结的中期记忆（ELS）：");
+                // Deep archive: more concise, focus on core traits and milestone events
+                sb.AppendLine($"Please deeply archive the memories of colonist {pawn.LabelShort}.");
+                sb.AppendLine("\nThe following are summarized mid-term memories (ELS):");
                 int i = 1;
                 foreach (var m in memories.Take(15))
                 {
                     sb.AppendLine($"{i}. {m.content}");
                     i++;
                 }
-                sb.AppendLine("\n归档要求：");
-                sb.AppendLine("1. 提炼核心人设特征和性格特点");
-                sb.AppendLine("2. 总结重要里程碑事件和转折点");
-                sb.AppendLine("3. 合并相似经历，突出长期趋势");
-                sb.AppendLine("4. 极简表达，不超过60字");
-                sb.AppendLine("5. 只输出归档总结，不要JSON或其他格式");
-                sb.AppendLine("\n示例：擅长建造和研究，是殖民地技术核心。在第2年成功击退机械族大规模袭击。与医生建立深厚友谊。");
+                sb.AppendLine("\nArchiving requirements:");
+                sb.AppendLine("1. Extract core character traits and personality features");
+                sb.AppendLine("2. Summarize important milestone events and turning points");
+                sb.AppendLine("3. Merge similar experiences, highlight long-term trends");
+                sb.AppendLine("4. Express concisely, no more than 60 characters");
+                sb.AppendLine("5. Output only the archive summary, no JSON or other formats");
+                sb.AppendLine("\nExample: Skilled in construction and research, is the technical core of the colony. Successfully repelled a large-scale mechanoid attack in year 2. Built a deep friendship with the doctor.");
             }
-            else // daily_summary 或其他
+            else // daily_summary or others
             {
-                // 每日总结：常规总结，保留更多细节
-                sb.AppendLine($"请为殖民者 {pawn.LabelShort} 总结以下记忆。");
-                sb.AppendLine("\n记忆列表：");
+                // Daily summary: regular summary, retain more details
+                sb.AppendLine($"Please summarize the following memories for colonist {pawn.LabelShort}.");
+                sb.AppendLine("\nMemory list:");
                 int i = 1;
                 foreach (var m in memories.Take(20))
                 {
                     sb.AppendLine($"{i}. {m.content}");
                     i++;
                 }
-                sb.AppendLine("\n要求：");
-                sb.AppendLine("1. 提炼地点、人物、事件");
-                sb.AppendLine("2. 相似事件合并，标注频率（×N）");
-                sb.AppendLine("3. 极简表达，不超过80字");
-                sb.AppendLine("4. 只输出总结文字，不要JSON或其他格式");
+                sb.AppendLine("\nRequirements:");
+                sb.AppendLine("1. Extract locations, people, events");
+                sb.AppendLine("2. Merge similar events, mark frequency (×N)");
+                sb.AppendLine("3. Express concisely, no more than 80 characters");
+                sb.AppendLine("4. Output only the summary text, no JSON or other formats");
             }
             
             return sb.ToString();
@@ -364,7 +364,7 @@ namespace RimTalk.Memory.AI
         private static async Task<string> CallAIAsync(string prompt)
         {
             const int MAX_RETRIES = 3;
-            const int RETRY_DELAY_MS = 2000; // 2秒重试延迟
+            const int RETRY_DELAY_MS = 2000; // 2 seconds retry delay
             
             for (int attempt = 1; attempt <= MAX_RETRIES; attempt++)
             {
@@ -430,7 +430,7 @@ namespace RimTalk.Memory.AI
                             string errorText = streamReader.ReadToEnd();
                             errorDetail = errorText.Substring(0, Math.Min(200, errorText.Length));
                             
-                            // 判断是否应该重试
+                            // Determine whether to retry
                             if (errorResponse.StatusCode == HttpStatusCode.ServiceUnavailable || // 503
                                 errorResponse.StatusCode == (HttpStatusCode)429 ||              // Too Many Requests
                                 errorResponse.StatusCode == HttpStatusCode.GatewayTimeout ||    // 504
@@ -447,18 +447,18 @@ namespace RimTalk.Memory.AI
                     {
                         errorDetail = ex.Message;
                         Log.Warning($"[AI Summarizer] ⚠️ Network Error (attempt {attempt}/{MAX_RETRIES}): {errorDetail}");
-                        shouldRetry = true; // 网络错误也重试
+                        shouldRetry = true; // Retry on network error as well
                     }
                     
-                    // 如果是最后一次尝试或不应该重试，则失败
+                    // If it's the last attempt or should not retry, fail
                     if (attempt >= MAX_RETRIES || !shouldRetry)
                     {
                         Log.Error($"[AI Summarizer] ❌ Failed after {attempt} attempts. Last error: {errorDetail}");
                         return null;
                     }
                     
-                    // 等待后重试
-                    await Task.Delay(RETRY_DELAY_MS * attempt); // 递增延迟：2s, 4s, 6s
+                    // Wait and retry
+                    await Task.Delay(RETRY_DELAY_MS * attempt); // Incremental delay: 2s, 4s, 6s
                 }
                 catch (Exception ex)
                 {

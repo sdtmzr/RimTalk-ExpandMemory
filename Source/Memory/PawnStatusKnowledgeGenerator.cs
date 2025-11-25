@@ -7,13 +7,13 @@ using RimWorld;
 namespace RimTalk.Memory
 {
     /// <summary>
-    /// 自动生成Pawn状态常识（新人/老人标识）
+    /// Generates Pawn Status Knowledge for new/old members
     /// </summary>
     public static class PawnStatusKnowledgeGenerator
     {
         /// <summary>
-        /// 更新所有殖民者的状态常识
-        /// 增加防护：避免重复处理同名Pawn
+        /// Updates status knowledge for all colonists
+        /// Called periodically to update status for all pawns
         /// </summary>
         public static void UpdateAllColonistStatus()
         {
@@ -22,14 +22,14 @@ namespace RimTalk.Memory
 
             int currentTick = Find.TickManager.TicksGame;
             
-            // 使用HashSet防止处理同名Pawn
+            // HashSet to avoid duplicate pawns
             var processedNames = new HashSet<string>();
 
             foreach (var map in Find.Maps)
             {
                 foreach (var pawn in map.mapPawns.FreeColonists)
                 {
-                    // 跳过已处理的同名Pawn
+                    // Unique key for each pawn
                     string uniqueKey = $"{pawn.LabelShort}_{pawn.thingIDNumber}";
                     if (processedNames.Contains(uniqueKey))
                         continue;
@@ -49,8 +49,8 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 为单个Pawn更新状态常识
-        /// 增强版：使用唯一ID避免同名冲突
+        /// Updates status knowledge for a single pawn
+        /// Called with pawn and library, uses unique ID
         /// </summary>
         public static void UpdatePawnStatusKnowledge(Pawn pawn, CommonKnowledgeLibrary library, int currentTick)
         {
@@ -58,12 +58,12 @@ namespace RimTalk.Memory
 
             try
             {
-                // 计算在殖民地的时间
+                // Get the time the pawn joined the colony
                 int joinTick = pawn.records.GetAsInt(RecordDefOf.TimeAsColonistOrColonyAnimal);
                 int daysInColony = joinTick / GenDate.TicksPerDay;
 
-                // 使用唯一标识避免同名冲突
-                string statusTag = $"{pawn.LabelShort},状态";
+                // Unique status tag for pawn
+                string statusTag = $"{pawn.LabelShort},Status";
                 var existingEntry = library.Entries.FirstOrDefault(e => e.tag == statusTag);
 
                 string content = GenerateStatusContent(pawn, daysInColony);
@@ -71,7 +71,7 @@ namespace RimTalk.Memory
 
                 if (existingEntry != null)
                 {
-                    // 更新现有常识（只在内容变化时更新）
+                    // Update entry if content changed
                     if (existingEntry.content != content)
                     {
                         existingEntry.content = content;
@@ -85,7 +85,7 @@ namespace RimTalk.Memory
                 }
                 else
                 {
-                    // 创建新常识
+                    // Create new entry
                     var newEntry = new CommonKnowledgeEntry(statusTag, content)
                     {
                         importance = importance,
@@ -107,75 +107,75 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 生成状态描述文本
-        /// 增强版：自动包含种族信息，可部分取代成员名单
+        /// Generates status content for pawn
+        /// Called with pawn and days in colony, returns status string
         /// </summary>
         private static string GenerateStatusContent(Pawn pawn, int daysInColony)
         {
             string name = pawn.LabelShort;
-            string race = pawn.def?.label ?? "未知种族";
+            string race = pawn.def?.label ?? "Unknown Race";
             
             if (daysInColony < 1)
             {
-                // 刚加入（不到1天）
-                return $"{name}({race})是今天刚加入殖民地的新成员，对这里还很陌生，不了解殖民地的历史";
+                // Less than 1 day
+                return $"{name}({race}) has just joined the colony, still adapting and unfamiliar with the environment.";
             }
             else if (daysInColony < 3)
             {
-                // 1-3天
-                return $"{name}({race})是{daysInColony}天前加入的新成员，刚开始熟悉殖民地，不了解之前的事情";
+                // 1-3 days
+                return $"{name}({race}) has been in the colony for {daysInColony} days, still new and learning the ropes.";
             }
             else if (daysInColony < 7)
             {
-                // 3-7天
-                return $"{name}({race})加入殖民地已经{daysInColony}天，还在适应期，对殖民地的过往不太了解";
+                // 3-7 days
+                return $"{name}({race}) has been in the colony for {daysInColony} days, starting to settle in but not fully integrated yet.";
             }
             else if (daysInColony < 15)
             {
-                // 1-2周
-                return $"{name}({race})已经在殖民地生活了{daysInColony}天，开始融入集体，但对更早的历史还不清楚";
+                // 1-2 weeks
+                return $"{name}({race}) has been in the colony for {daysInColony} days, becoming familiar and building relationships.";
             }
             else if (daysInColony < 30)
             {
-                // 2-4周
-                return $"{name}({race})已经是殖民地的一员（{daysInColony}天），熟悉最近的事情，但对更早的历史了解有限";
+                // 2-4 weeks
+                return $"{name}({race}) is a regular member of the colony for {daysInColony} days, actively participating and contributing.";
             }
             else if (daysInColony < 60)
             {
-                // 1-2个月
-                return $"{name}({race})已经在殖民地生活了{daysInColony}天，是正式成员，了解最近一个月的事件";
+                // 1-2 months
+                return $"{name}({race}) has been in the colony for {daysInColony} days, a veteran member with deep ties.";
             }
             else
             {
-                // 2个月以上 - 老成员
-                return $"{name}({race})是殖民地的老成员（{daysInColony}天），见证了殖民地的发展历程";
+                // Over 2 months - senior member
+                return $"{name}({race}) is a senior member of the colony for {daysInColony} days, highly respected and influential.";
             }
         }
 
         /// <summary>
-        /// 根据在殖民地的时间计算重要性
+        /// Gets importance based on days in colony
         /// </summary>
         private static float GetStatusImportance(int daysInColony)
         {
             if (daysInColony < 7)
             {
-                // 新成员：高重要性，需要强调
+                // New member - high importance
                 return 0.95f;
             }
             else if (daysInColony < 30)
             {
-                // 中期成员：中等重要性
+                // Regular member - medium importance
                 return 0.80f;
             }
             else
             {
-                // 老成员：较低重要性（不需要特别强调）
+                // Senior member - lower importance
                 return 0.60f;
             }
         }
 
         /// <summary>
-        /// 清理过期的状态常识（当Pawn离开或死亡）
+        /// Cleans up status knowledge when pawn leaves or dies
         /// </summary>
         public static void CleanupPawnStatusKnowledge(Pawn pawn)
         {
@@ -184,7 +184,7 @@ namespace RimTalk.Memory
             var library = MemoryManager.GetCommonKnowledge();
             if (library == null) return;
 
-            string statusTag = $"{pawn.LabelShort},状态";
+            string statusTag = $"{pawn.LabelShort},Status";
             var entry = library.Entries.FirstOrDefault(e => e.tag == statusTag);
             
             if (entry != null)

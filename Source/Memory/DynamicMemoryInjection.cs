@@ -8,38 +8,38 @@ using RimWorld;
 namespace RimTalk.Memory
 {
     /// <summary>
-    /// 动态记忆注入系统 - 类似酒馆的智能注入
-    /// 基于时间衰减、重要性和关键词匹配动态评分
+    /// Dynamic Memory Injection System - Tavern-like smart injection
+    /// Based on time decay, importance, and keyword match dynamic scoring
     /// </summary>
     public static class DynamicMemoryInjection
     {
         /// <summary>
-        /// 权重配置
+        /// Weight Config
         /// </summary>
         public static class Weights
         {
-            public static float TimeDecay = 0.3f;        // 时间衰减权重
-            public static float Importance = 0.3f;       // 重要性权重
-            public static float KeywordMatch = 0.4f;     // 关键词匹配权重
-            public static float LayerBonus = 0.2f;       // 层级加成（ABM > SCM > ELS > CLPA）
-            public static float PinnedBonus = 0.5f;      // 固定记忆加成
-            public static float UserEditedBonus = 0.3f;  // 用户编辑加成
+            public static float TimeDecay = 0.3f;        // Time decay weight
+            public static float Importance = 0.3f;       // Importance weight
+            public static float KeywordMatch = 0.4f;     // Keyword match weight
+            public static float LayerBonus = 0.2f;       // Layer bonus (ABM > SCM > ELS > CLPA)
+            public static float PinnedBonus = 0.5f;      // Pinned memory bonus
+            public static float UserEditedBonus = 0.3f;  // User edited bonus
         }
 
         /// <summary>
-        /// 动态注入记忆到对话提示词
+        /// Dynamically inject memories into dialog prompt
         /// </summary>
-        /// <param name="pawn">目标小人</param>
-        /// <param name="context">对话上下文（用于提取关键词）</param>
-        /// <param name="maxMemories">最大注入记忆数量</param>
-        /// <returns>格式化的记忆提示文本</returns>
+        /// <param name="pawn">Target pawn</param>
+        /// <param name="context">Dialog context (for keyword extraction)</param>
+        /// <param name="maxMemories">Max injected memories</param>
+        /// <returns>Formatted memory prompt text</returns>
         public static string InjectMemories(Pawn pawn, string context, int maxMemories = 10)
         {
             return InjectMemoriesWithDetails(pawn.TryGetComp<FourLayerMemoryComp>(), context, maxMemories, out _);
         }
 
         /// <summary>
-        /// 动态注入记忆（带详细评分信息）- 用于预览
+        /// Dynamically inject memories (with detailed score info) - for preview
         /// </summary>
         public static string InjectMemoriesWithDetails(
             FourLayerMemoryComp memoryComp, 
@@ -52,16 +52,16 @@ namespace RimTalk.Memory
             if (memoryComp == null)
                 return string.Empty;
 
-            // 提取上下文关键词
+            // Extract context keywords
             List<string> contextKeywords = ExtractKeywords(context);
 
-            // 收集记忆：跳过超短期记忆(ABM)，只收集SCM、ELS、CLPA
+            // Collect memories: skip ultra-short-term (ABM), only collect SCM, ELS, CLPA
             var allMemories = new List<MemoryEntry>();
-            // allMemories.AddRange(memoryComp.ActiveMemories); // 不再注入超短期记忆
+            // allMemories.AddRange(memoryComp.ActiveMemories); // No longer inject ultra-short-term
             allMemories.AddRange(memoryComp.SituationalMemories);
             allMemories.AddRange(memoryComp.EventLogMemories);
             
-            // 如果上下文明确需要，也包含归档记忆
+            // If context clearly needs, also include archive memories
             if (ShouldIncludeArchive(context))
             {
                 allMemories.AddRange(memoryComp.ArchiveMemories.Take(20));
@@ -70,22 +70,22 @@ namespace RimTalk.Memory
             if (allMemories.Count == 0)
                 return string.Empty;
 
-            // 获取阈值设置
+            // Get threshold setting
             float threshold = RimTalk.MemoryPatch.RimTalkMemoryPatchMod.Settings?.memoryScoreThreshold ?? 0.15f;
 
-            // 计算每个记忆的评分并过滤低分项
+            // Score each memory and filter low scores
             var scoredMemories = allMemories
                 .Select(m => new ScoredMemory
                 {
                     Memory = m,
-                    Score = CalculateMemoryScore(m, contextKeywords, false) // 不对SCM/ELS计算时间加成
+                    Score = CalculateMemoryScore(m, contextKeywords, false) // Do not apply time bonus for SCM/ELS
                 })
-                .Where(sm => sm.Score >= threshold) // 应用阈值过滤
+                .Where(sm => sm.Score >= threshold) // Apply threshold filter
                 .OrderByDescending(sm => sm.Score)
                 .Take(maxMemories)
                 .ToList();
 
-            // 如果没有记忆达到阈值，返回null
+            // If no memory meets threshold, return null
             if (scoredMemories.Count == 0)
             {
                 if (Prefs.DevMode)
@@ -95,10 +95,10 @@ namespace RimTalk.Memory
                 return null;
             }
 
-            // 生成详细评分信息
+            // Generate detailed score info
             foreach (var scored in scoredMemories)
             {
-                float timeScore = 0f; // SCM和ELS不计算时间评分
+                float timeScore = 0f; // SCM and ELS do not calculate time score
                 float importanceScore = scored.Memory.importance * Weights.Importance;
                 float keywordScore = CalculateKeywordMatchScore(scored.Memory, contextKeywords) * Weights.KeywordMatch;
                 float bonusScore = GetLayerBonus(scored.Memory.layer) * Weights.LayerBonus;
@@ -116,18 +116,18 @@ namespace RimTalk.Memory
                 });
             }
 
-            // 构建注入文本
+            // Build injection text
             return FormatMemoriesForInjection(scoredMemories);
         }
 
         /// <summary>
-        /// 计算记忆评分
+        /// Calculate memory score
         /// </summary>
         private static float CalculateMemoryScore(MemoryEntry memory, List<string> contextKeywords, bool includeTimeDecay = true)
         {
             float score = 0f;
 
-            // 1. 时间衰减分数 - 仅对CLPA计算，ABM和SCM不计算
+            // 1. Time decay score - only for CLPA, not for ABM and SCM
             if (includeTimeDecay && memory.layer == MemoryLayer.Archive)
             {
                 int currentTick = Find.TickManager.TicksGame;
@@ -136,45 +136,45 @@ namespace RimTalk.Memory
                 score += timeScore * Weights.TimeDecay;
             }
 
-            // 2. 重要性分数
+            // 2. Importance score
             score += memory.importance * Weights.Importance;
 
-            // 3. 关键词匹配分数
+            // 3. Keyword match score
             float keywordScore = CalculateKeywordMatchScore(memory, contextKeywords);
             score += keywordScore * Weights.KeywordMatch;
 
-            // 4. 层级加成（越活跃的层级加成越高）
+            // 4. Layer bonus (more active layers get higher bonus)
             float layerBonus = GetLayerBonus(memory.layer);
             score += layerBonus * Weights.LayerBonus;
 
-            // 5. 特殊加成
+            // 5. Special bonus
             if (memory.isPinned)
                 score += Weights.PinnedBonus;
             
             if (memory.isUserEdited)
                 score += Weights.UserEditedBonus;
 
-            // 6. 活跃度加成
+            // 6. Activity bonus
             score += memory.activity * 0.1f;
 
             return score;
         }
 
         /// <summary>
-        /// 计算时间衰减分数
+        /// Calculate time decay score
         /// </summary>
         private static float CalculateTimeDecayScore(MemoryEntry memory)
         {
             int currentTick = Find.TickManager.TicksGame;
             int age = currentTick - memory.timestamp;
 
-            // 使用指数衰减
-            // 半衰期设置为 1 天（60000 ticks）
+            // Use exponential decay
+            // Half-life set to 1 day (60000 ticks)
             return UnityEngine.Mathf.Exp(-age / 60000f);
         }
 
         /// <summary>
-        /// 计算关键词匹配分数
+        /// Calculate keyword match score
         /// </summary>
         private static float CalculateKeywordMatchScore(MemoryEntry memory, List<string> contextKeywords)
         {
@@ -184,7 +184,7 @@ namespace RimTalk.Memory
             if (memory.keywords == null || memory.keywords.Count == 0)
                 return 0f;
 
-            // 使用 Jaccard 相似度
+            // Use Jaccard similarity
             var intersection = memory.keywords.Intersect(contextKeywords).Count();
             var union = memory.keywords.Union(contextKeywords).Count();
 
@@ -193,7 +193,7 @@ namespace RimTalk.Memory
 
             float jaccardSimilarity = (float)intersection / union;
 
-            // 同时考虑内容直接匹配
+            // Also consider direct content match
             float contentMatch = 0f;
             foreach (var keyword in contextKeywords)
             {
@@ -205,7 +205,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 获取层级加成
+        /// Get layer bonus
         /// </summary>
         private static float GetLayerBonus(MemoryLayer layer)
         {
@@ -225,15 +225,15 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 判断是否应该包含归档记忆
+        /// Determine whether to include archive memories
         /// </summary>
         private static bool ShouldIncludeArchive(string context)
         {
             if (string.IsNullOrEmpty(context))
                 return false;
 
-            // 检测是否提到过去、历史等关键词
-            string[] archiveKeywords = { "过去", "以前", "曾经", "记得", "回忆", "历史", "当时", "那时候" };
+            // Detect if past/history keywords are mentioned
+            string[] archiveKeywords = { "past", "before", "once", "remember", "recall", "history", "at that time", "then" };
             
             foreach (var keyword in archiveKeywords)
             {
@@ -245,7 +245,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 提取上下文关键词（简单的中文分词）
+        /// Extract context keywords (simple Chinese word segmentation)
         /// </summary>
         private static List<string> ExtractKeywords(string text)
         {
@@ -254,14 +254,14 @@ namespace RimTalk.Memory
 
             var keywords = new HashSet<string>();
 
-            // 简单的中文关键词提取（2-4字词语）
+            // Simple Chinese keyword extraction (2-4 character words)
             for (int length = 2; length <= 4; length++)
             {
                 for (int i = 0; i <= text.Length - length; i++)
                 {
                     string word = text.Substring(i, length);
                     
-                    // 过滤纯符号和空白
+                    // Filter out pure symbols and whitespace
                     if (word.Any(c => char.IsLetterOrDigit(c)))
                     {
                         keywords.Add(word);
@@ -269,12 +269,12 @@ namespace RimTalk.Memory
                 }
             }
 
-            // 限制关键词数量
+            // Limit keyword count
             return keywords.Take(20).ToList();
         }
 
         /// <summary>
-        /// 格式化记忆用于注入到System Rule
+        /// Format memories for injection into System Rule
         /// </summary>
         private static string FormatMemoriesForInjection(List<ScoredMemory> scoredMemories)
         {
@@ -283,7 +283,7 @@ namespace RimTalk.Memory
 
             var sb = new StringBuilder();
 
-            // 按层级分组显示，但使用更简洁的格式
+            // Group by layer, but use more concise format
             var byLayer = scoredMemories.GroupBy(sm => sm.Memory.layer);
 
             int index = 1;
@@ -293,7 +293,7 @@ namespace RimTalk.Memory
                 {
                     var memory = scored.Memory;
                     
-                    // 简洁格式，适合system rule
+                    // Concise format, suitable for system rule
                     string typeTag = GetMemoryTypeTag(memory.type);
                     string timeStr = memory.TimeAgoString;
                     
@@ -306,7 +306,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 获取记忆类型标签
+        /// Get memory type tag
         /// </summary>
         private static string GetMemoryTypeTag(MemoryType type)
         {
@@ -330,7 +330,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 评分后的记忆
+        /// Scored memory
         /// </summary>
         private class ScoredMemory
         {
@@ -339,7 +339,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 记忆评分详情
+        /// Memory score details
         /// </summary>
         public class MemoryScore
         {

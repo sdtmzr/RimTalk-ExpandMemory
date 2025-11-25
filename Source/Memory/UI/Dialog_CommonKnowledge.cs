@@ -9,7 +9,7 @@ using RimWorld;
 namespace RimTalk.Memory.UI
 {
     /// <summary>
-    /// 常识库管理窗口
+    /// Common Knowledge Library Management Window
     /// </summary>
     public class Dialog_CommonKnowledge : Window
     {
@@ -19,13 +19,13 @@ namespace RimTalk.Memory.UI
         private CommonKnowledgeEntry selectedEntry = null;
         private bool editMode = false;
         
-        // 编辑字段
+        // Edit fields
         private string editTag = "";
         private string editContent = "";
         private float editImportance = 0.5f;
-        private string editKeywords = ""; // 新增：关键词编辑字段
+        private string editKeywords = ""; // New: keyword edit field
         
-        // 导入文本
+        // Import text
         private string importText = "";
 
         public override Vector2 InitialSize => new Vector2(900f, 700f);
@@ -43,26 +43,26 @@ namespace RimTalk.Memory.UI
         {
             float yPos = 0f;
 
-            // 工具栏 - 直接从顶部开始
+            // Toolbar - start directly from the top
             Rect toolbarRect = new Rect(0f, yPos, inRect.width, 40f);
             DrawToolbar(toolbarRect);
             yPos += 45f;
 
-            // 搜索框
+            // Search box
             Rect searchRect = new Rect(0f, yPos, 300f, 30f);
             searchFilter = Widgets.TextField(searchRect, searchFilter);
 
-            // 统计信息
+            // Statistics
             Rect statsRect = new Rect(310f, yPos, 300f, 30f);
             int enabledCount = library.Entries.Count(e => e.isEnabled);
-            Widgets.Label(statsRect, $"总数: {library.Entries.Count} | 启用: {enabledCount}");
+            Widgets.Label(statsRect, $"Total: {library.Entries.Count} | Enabled: {enabledCount}");
             yPos += 35f;
 
-            // 左侧列表
+            // Left list
             Rect listRect = new Rect(0f, yPos, 450f, inRect.height - yPos - 50f);
             DrawEntryList(listRect);
 
-            // 右侧详情/编辑区
+            // Right detail/edit area
             Rect detailRect = new Rect(460f, yPos, inRect.width - 460f, inRect.height - yPos - 50f);
             if (editMode)
                 DrawEditPanel(detailRect);
@@ -76,39 +76,39 @@ namespace RimTalk.Memory.UI
             float spacing = 5f;
             float x = 0f;
 
-            // 新建按钮
-            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "新建"))
+            // New button
+            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "New"))
             {
                 CreateNewEntry();
             }
             x += buttonWidth + spacing;
 
-            // 导入按钮
-            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "导入"))
+            // Import button
+            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "Import"))
             {
                 ShowImportDialog();
             }
             x += buttonWidth + spacing;
 
-            // 导出按钮
-            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "导出"))
+            // Export button
+            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "Export"))
             {
                 ExportToFile();
             }
             x += buttonWidth + spacing;
 
-            // 删除按钮
+            // Delete button
             if (selectedEntry != null)
             {
-                if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "删除"))
+                if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "Delete"))
                 {
                     DeleteSelectedEntry();
                 }
                 x += buttonWidth + spacing;
             }
 
-            // 清空按钮
-            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "清空全部"))
+            // Clear All button
+            if (Widgets.ButtonText(new Rect(x, 0f, buttonWidth, 35f), "Clear All"))
             {
                 ClearAllEntries();
             }
@@ -120,7 +120,7 @@ namespace RimTalk.Memory.UI
             
             var entries = library.Entries;
             
-            // 应用搜索过滤
+            // Apply search filter
             if (!string.IsNullOrEmpty(searchFilter))
             {
                 entries = entries.Where(e => 
@@ -162,22 +162,22 @@ namespace RimTalk.Memory.UI
 
             Rect innerRect = rect.ContractedBy(5f);
             
-            // 启用复选框
+            // Enabled checkbox
             Rect checkboxRect = new Rect(innerRect.x, innerRect.y + 5f, 24f, 24f);
             bool wasEnabled = entry.isEnabled;
             Widgets.Checkbox(checkboxRect.x, checkboxRect.y, ref entry.isEnabled);
             
             if (entry.isEnabled != wasEnabled)
             {
-                // 状态改变时的逻辑
+                // Logic when status changes
             }
 
-            // 标签
+            // Tag
             Rect tagRect = new Rect(innerRect.x + 30f, innerRect.y, 120f, 25f);
             GUI.color = entry.isEnabled ? Color.white : Color.gray;
             Widgets.Label(tagRect, $"[{entry.tag}]");
             
-            // 内容预览
+            // Content preview
             Rect contentRect = new Rect(innerRect.x + 30f, innerRect.y + 25f, innerRect.width - 30f, 40f);
             string preview = entry.content.Length > 60 ? entry.content.Substring(0, 60) + "..." : entry.content;
             Widgets.Label(contentRect, preview);
@@ -189,7 +189,7 @@ namespace RimTalk.Memory.UI
         {
             if (selectedEntry == null)
             {
-                Widgets.Label(rect, "请选择一个常识条目");
+                Widgets.Label(rect, "Please select a common knowledge entry");
                 return;
             }
 
@@ -198,25 +198,25 @@ namespace RimTalk.Memory.UI
             
             float y = 0f;
 
-            // 标签
-            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "标签:");
+            // Tag
+            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "Tag:");
             Widgets.Label(new Rect(innerRect.x + 100f, y, innerRect.width - 100f, 25f), selectedEntry.tag);
             y += 30f;
 
-            // 重要性
-            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "重要性:");
+            // Importance
+            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "Importance:");
             Widgets.Label(new Rect(innerRect.x + 100f, y, innerRect.width - 100f, 25f), selectedEntry.importance.ToString("F2"));
             y += 30f;
 
-            // 启用状态
-            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "状态:");
-            Widgets.Label(new Rect(innerRect.x + 100f, y, innerRect.width - 100f, 25f), selectedEntry.isEnabled ? "启用" : "禁用");
+            // Enabled status
+            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "Status:");
+            Widgets.Label(new Rect(innerRect.x + 100f, y, innerRect.width - 100f, 25f), selectedEntry.isEnabled ? "Enabled" : "Disabled");
             y += 30f;
 
-            // 关键词
+            // Keywords
             if (selectedEntry.keywords != null && selectedEntry.keywords.Any())
             {
-                Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "关键词:");
+                Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "Keywords:");
                 y += 25f;
                 
                 string keywordsText = string.Join(", ", selectedEntry.keywords.Take(10));
@@ -224,16 +224,16 @@ namespace RimTalk.Memory.UI
                 y += 55f;
             }
 
-            // 内容
-            Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "内容:");
+            // Content
+            Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "Content:");
             y += 25f;
             
             Rect contentRect = new Rect(innerRect.x, y, innerRect.width, innerRect.height - y - 50f);
             Widgets.TextArea(contentRect, selectedEntry.content, true);
 
-            // 编辑按钮
+            // Edit button
             Rect editButtonRect = new Rect(innerRect.x, innerRect.yMax - 40f, 100f, 35f);
-            if (Widgets.ButtonText(editButtonRect, "编辑"))
+            if (Widgets.ButtonText(editButtonRect, "Edit"))
             {
                 StartEdit(selectedEntry);
             }
@@ -246,40 +246,40 @@ namespace RimTalk.Memory.UI
             
             float y = 0f;
 
-            // 标签
-            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "标签:");
+            // Tag
+            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), "Tag:");
             editTag = Widgets.TextField(new Rect(innerRect.x + 100f, y, innerRect.width - 100f, 25f), editTag);
             y += 30f;
 
-            // 重要性
-            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), $"重要性: {editImportance:F2}");
+            // Importance
+            Widgets.Label(new Rect(innerRect.x, y, 100f, 25f), $"Importance: {editImportance:F2}");
             editImportance = Widgets.HorizontalSlider(new Rect(innerRect.x + 100f, y, innerRect.width - 100f, 25f), editImportance, 0f, 1f);
             y += 35f;
 
-            // 关键词
-            Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "关键词 (用逗号分隔，留空则自动提取):");
+            // Keywords
+            Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "Keywords (comma separated, leave blank for auto extraction):");
             y += 25f;
             Rect keywordsRect = new Rect(innerRect.x, y, innerRect.width, 25f);
             editKeywords = Widgets.TextField(keywordsRect, editKeywords);
             y += 30f;
 
-            // 内容
-            Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "内容:");
+            // Content
+            Widgets.Label(new Rect(innerRect.x, y, innerRect.width, 25f), "Content:");
             y += 25f;
             
             Rect contentRect = new Rect(innerRect.x, y, innerRect.width, innerRect.height - y - 50f);
             editContent = Widgets.TextArea(contentRect, editContent);
 
-            // 按钮行
+            // Button row
             Rect buttonRect = new Rect(innerRect.x, innerRect.yMax - 40f, 100f, 35f);
             
-            if (Widgets.ButtonText(buttonRect, "保存"))
+            if (Widgets.ButtonText(buttonRect, "Save"))
             {
                 SaveEdit();
             }
             
             buttonRect.x += 110f;
-            if (Widgets.ButtonText(buttonRect, "取消"))
+            if (Widgets.ButtonText(buttonRect, "Cancel"))
             {
                 editMode = false;
             }
@@ -288,10 +288,10 @@ namespace RimTalk.Memory.UI
         private void CreateNewEntry()
         {
             editMode = true;
-            editTag = "新标签";
+            editTag = "New Tag";
             editContent = "";
             editImportance = 0.5f;
-            editKeywords = ""; // 新建条目时清空关键词字段
+            editKeywords = ""; // Clear keyword field when creating new entry
             selectedEntry = null;
         }
 
@@ -301,28 +301,28 @@ namespace RimTalk.Memory.UI
             editTag = entry.tag;
             editContent = entry.content;
             editImportance = entry.importance;
-            editKeywords = string.Join(", ", entry.keywords); // 编辑时填充关键词字段
+            editKeywords = string.Join(", ", entry.keywords); // Fill keyword field when editing
         }
 
         private void SaveEdit()
         {
             if (string.IsNullOrEmpty(editContent))
             {
-                Messages.Message("内容不能为空", MessageTypeDefOf.RejectInput, false);
+                Messages.Message("Content cannot be empty", MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
             if (selectedEntry != null)
             {
-                // 编辑现有条目
+                // Edit existing entry
                 selectedEntry.tag = editTag;
                 selectedEntry.content = editContent;
                 selectedEntry.importance = editImportance;
                 
-                // 处理关键词（可选功能）
+                // Handle keywords (optional feature)
                 if (!string.IsNullOrWhiteSpace(editKeywords))
                 {
-                    // 使用用户输入的关键词
+                    // Use user input keywords
                     selectedEntry.keywords = editKeywords
                         .Split(',')
                         .Select(k => k.Trim())
@@ -331,20 +331,20 @@ namespace RimTalk.Memory.UI
                 }
                 else
                 {
-                    // 不自动提取，保持为空
+                    // Do not auto extract, keep empty
                     selectedEntry.keywords.Clear();
                 }
                 
-                // 清除标签缓存，强制重新解析
+                // Clear tag cache, force re-parse
                 selectedEntry.GetTags();
             }
             else
             {
-                // 创建新条目
+                // Create new entry
                 var newEntry = new CommonKnowledgeEntry(editTag, editContent);
                 newEntry.importance = editImportance;
                 
-                // 处理关键词（可选功能）
+                // Handle keywords (optional feature)
                 if (!string.IsNullOrWhiteSpace(editKeywords))
                 {
                     newEntry.keywords = editKeywords
@@ -359,7 +359,7 @@ namespace RimTalk.Memory.UI
             }
 
             editMode = false;
-            Messages.Message("保存成功", MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("Saved successfully", MessageTypeDefOf.PositiveEvent, false);
         }
 
         private void DeleteSelectedEntry()
@@ -368,12 +368,12 @@ namespace RimTalk.Memory.UI
                 return;
 
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                "确定要删除这条常识吗？",
+                "Are you sure you want to delete this entry?",
                 delegate
                 {
                     library.RemoveEntry(selectedEntry);
                     selectedEntry = null;
-                    Messages.Message("已删除", MessageTypeDefOf.TaskCompletion, false);
+                    Messages.Message("Deleted", MessageTypeDefOf.TaskCompletion, false);
                 }
             ));
         }
@@ -381,12 +381,12 @@ namespace RimTalk.Memory.UI
         private void ClearAllEntries()
         {
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                $"确定要清空所有 {library.Entries.Count} 条常识吗？此操作不可撤销！",
+                $"Are you sure you want to clear all {library.Entries.Count} entries? This action cannot be undone!",
                 delegate
                 {
                     library.Clear();
                     selectedEntry = null;
-                    Messages.Message("已清空常识库", MessageTypeDefOf.TaskCompletion, false);
+                    Messages.Message("Knowledge base cleared", MessageTypeDefOf.TaskCompletion, false);
                 }
             ));
         }
@@ -394,13 +394,13 @@ namespace RimTalk.Memory.UI
         private void ShowImportDialog()
         {
             Dialog_TextInput dialog = new Dialog_TextInput(
-                "导入常识",
-                "请输入或粘贴常识文本\n格式: [标签]内容\n每行一条",
+                "Import Knowledge",
+                "Please enter or paste knowledge text\nFormat: [Tag]Content\nOne entry per line",
                 "",
                 delegate(string text)
                 {
                     int count = library.ImportFromText(text, false);
-                    Messages.Message($"成功导入 {count} 条常识", MessageTypeDefOf.PositiveEvent, false);
+                    Messages.Message($"Successfully imported {count} entries", MessageTypeDefOf.PositiveEvent, false);
                 },
                 null,
                 multiline: true
@@ -417,29 +417,29 @@ namespace RimTalk.Memory.UI
                 
                 if (string.IsNullOrEmpty(exportText))
                 {
-                    Messages.Message("没有可导出的内容", MessageTypeDefOf.RejectInput, false);
+                    Messages.Message("No content to export", MessageTypeDefOf.RejectInput, false);
                     return;
                 }
 
-                // 保存到文件
+                // Save to file
                 string fileName = $"CommonKnowledge_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
                 string filePath = Path.Combine(GenFilePaths.SaveDataFolderPath, fileName);
                 
                 File.WriteAllText(filePath, exportText);
                 
-                Messages.Message($"已导出到: {filePath}", MessageTypeDefOf.PositiveEvent, false);
+                Messages.Message($"Exported to: {filePath}", MessageTypeDefOf.PositiveEvent, false);
                 Application.OpenURL(GenFilePaths.SaveDataFolderPath);
             }
             catch (Exception ex)
             {
-                Log.Error($"导出常识库失败: {ex}");
-                Messages.Message("导出失败: " + ex.Message, MessageTypeDefOf.RejectInput, false);
+                Log.Error($"Failed to export knowledge base: {ex}");
+                Messages.Message("Export failed: " + ex.Message, MessageTypeDefOf.RejectInput, false);
             }
         }
     }
 
     /// <summary>
-    /// 简单的文本输入对话框
+    /// Simple text input dialog
     /// </summary>
     public class Dialog_TextInput : Window
     {
@@ -481,7 +481,7 @@ namespace RimTalk.Memory.UI
                 y += descHeight + 10f;
             }
 
-            // 文本输入区域
+            // Text input area
             Rect textRect = new Rect(0f, y, inRect.width, inRect.height - y - 50f);
             if (multiline)
             {
@@ -492,16 +492,16 @@ namespace RimTalk.Memory.UI
                 text = Widgets.TextField(textRect, text);
             }
 
-            // 按钮
+            // Buttons
             Rect buttonRect = new Rect(inRect.width - 220f, inRect.height - 40f, 100f, 35f);
-            if (Widgets.ButtonText(buttonRect, "确定"))
+            if (Widgets.ButtonText(buttonRect, "OK"))
             {
                 onAccept?.Invoke(text);
                 Close();
             }
 
             buttonRect.x += 110f;
-            if (Widgets.ButtonText(buttonRect, "取消"))
+            if (Widgets.ButtonText(buttonRect, "Cancel"))
             {
                 onCancel?.Invoke();
                 Close();
