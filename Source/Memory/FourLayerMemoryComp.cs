@@ -9,22 +9,22 @@ using RimTalk.MemoryPatch;
 namespace RimTalk.Memory
 {
     /// <summary>
-    /// 四层记忆系统核心组件
+    /// Four-layer memory system core component
     /// ABM -> SCM -> ELS -> CLPA
     /// </summary>
     public class FourLayerMemoryComp : ThingComp
     {
-        // 四层记忆存储
-        private List<MemoryEntry> activeMemories = new List<MemoryEntry>();      // ABM: 2-3条
-        private List<MemoryEntry> situationalMemories = new List<MemoryEntry>(); // SCM: ~20条
-        private List<MemoryEntry> eventLogMemories = new List<MemoryEntry>();    // ELS: ~50条
-        private List<MemoryEntry> archiveMemories = new List<MemoryEntry>();     // CLPA: 无限制
+        // Four-layer memory storage
+        private List<MemoryEntry> activeMemories = new List<MemoryEntry>();      // ABM: 2-3 entries
+        private List<MemoryEntry> situationalMemories = new List<MemoryEntry>(); // SCM: ~20 entries
+        private List<MemoryEntry> eventLogMemories = new List<MemoryEntry>();    // ELS: ~50 entries
+        private List<MemoryEntry> archiveMemories = new List<MemoryEntry>();     // CLPA: unlimited
 
-        // 容量限制（从设置中读取）
+        // Capacity limits (read from settings)
         private int MAX_ACTIVE => RimTalkMemoryPatchMod.Settings.maxActiveMemories;
         private int MAX_SITUATIONAL => RimTalkMemoryPatchMod.Settings.maxSituationalMemories;
         private int MAX_EVENTLOG => RimTalkMemoryPatchMod.Settings.maxEventLogMemories;
-        // CLPA 无限制
+        // CLPA unlimited
 
         public List<MemoryEntry> ActiveMemories => activeMemories;
         public List<MemoryEntry> SituationalMemories => situationalMemories;
@@ -49,11 +49,11 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 添加记忆到超短期记忆（ABM）
+        /// Add memory to ultra-short-term memory (ABM)
         /// </summary>
         public void AddActiveMemory(string content, MemoryType type, float importance = 1f, string relatedPawn = null)
         {
-            // 去重检查
+            // Duplicate check
             if (IsDuplicateMemory(content, relatedPawn, type))
             {
                 if (Prefs.DevMode)
@@ -64,13 +64,10 @@ namespace RimTalk.Memory
                 }
                 return;
             }
-            
             var memory = new MemoryEntry(content, type, MemoryLayer.Active, importance, relatedPawn);
-            
             ExtractKeywords(memory);
             activeMemories.Insert(0, memory);
-
-            // 超短期记忆满了，转移到短期
+            // Ultra-short-term memory full, transfer to short-term
             if (activeMemories.Count > MAX_ACTIVE)
             {
                 var oldest = activeMemories[activeMemories.Count - 1];
@@ -135,7 +132,7 @@ namespace RimTalk.Memory
 
                 summaryEntry.keywords.AddRange(memories.SelectMany(m => m.keywords).Distinct());
                 summaryEntry.tags.AddRange(memories.SelectMany(m => m.tags).Distinct());
-                summaryEntry.AddTag("简单总结");
+                summaryEntry.AddTag("Simple Summary");
 
                 if (RimTalkMemoryPatchMod.Settings.useAISummarization && AI.IndependentAISummarizer.IsAvailable())
                 {
@@ -146,16 +143,16 @@ namespace RimTalk.Memory
                         if (!string.IsNullOrEmpty(aiSummary))
                         {
                             summaryEntry.content = aiSummary;
-                            summaryEntry.RemoveTag("简单总结");
-                            summaryEntry.AddTag("AI总结");
-                            summaryEntry.notes = "AI 总结已于后台完成并自动更新。";
+                            summaryEntry.RemoveTag("Simple Summary");
+                            summaryEntry.AddTag("AI Summary");
+                            summaryEntry.notes = "AI summary has been completed in the background and automatically updated.";
                         }
                     });
 
                     AI.IndependentAISummarizer.SummarizeMemories(pawn, memories, "daily_summary");
                     
-                    summaryEntry.AddTag("待AI更新");
-                    summaryEntry.notes = "AI 总结正在后台处理中...";
+                    summaryEntry.AddTag("Pending AI Update");
+                    summaryEntry.notes = "AI summary is being processed in the background...";
                 }
 
                 eventLogMemories.Insert(0, summaryEntry);
@@ -182,14 +179,14 @@ namespace RimTalk.Memory
                 int shown = 0;
                 foreach (var group in byPerson.Take(5))
                 {
-                    if (shown > 0) summary.Append("；");
-                    summary.Append($"与{group.Key}对话×{group.Count()}");
+                    if (shown > 0) summary.Append("; ");
+                    summary.Append($"Talked with {group.Key} ×{group.Count()}");
                     shown++;
                 }
                 
                 if (shown == 0)
                 {
-                    summary.Append($"对话{memories.Count}次");
+                    summary.Append($"Conversations {memories.Count} times");
                 }
             }
             else if (type == MemoryType.Action)
@@ -208,10 +205,10 @@ namespace RimTalk.Memory
                 int shown = 0;
                 foreach (var group in grouped.Take(3))
                 {
-                    if (shown > 0) summary.Append("；");
+                    if (shown > 0) summary.Append("; ");
                     if (group.Count() > 1)
                     {
-                        summary.Append($"{group.Key}×{group.Count()}");
+                        summary.Append($"{group.Key} ×{group.Count()}");
                     }
                     else
                     {
@@ -229,7 +226,7 @@ namespace RimTalk.Memory
                 int shown = 0;
                 foreach (var group in grouped.Take(5))
                 {
-                    if (shown > 0) summary.Append("；");
+                    if (shown > 0) summary.Append("; ");
                     
                     string content = group.First().content;
                     if (content.Length > 40)
@@ -237,7 +234,7 @@ namespace RimTalk.Memory
                     
                     if (group.Count() > 1)
                     {
-                        summary.Append($"{content}×{group.Count()}");
+                        summary.Append($"{content} ×{group.Count()}");
                     }
                     else
                     {
@@ -249,10 +246,10 @@ namespace RimTalk.Memory
 
             if (summary.Length > 0 && memories.Count > 3)
             {
-                summary.Append($"（共{memories.Count}条）");
+                summary.Append($" (Total {memories.Count} entries)");
             }
 
-            return summary.Length > 0 ? summary.ToString() : $"{type}记忆{memories.Count}条";
+            return summary.Length > 0 ? summary.ToString() : $"{type} memory {memories.Count} entries";
         }
 
         private void TrimEventLog()
@@ -276,7 +273,7 @@ namespace RimTalk.Memory
                 return;
 
             var words = memory.content
-                .Split(new[] { ' ', '，', '。', '、', '；', '：', '-', '×' }, StringSplitOptions.RemoveEmptyEntries)
+                .Split(new[] { ' ', ',', '.', ';', ':', '-', '×' }, StringSplitOptions.RemoveEmptyEntries)
                 .Where(w => w.Length > 1)
                 .Distinct()
                 .Take(10);
@@ -424,8 +421,8 @@ namespace RimTalk.Memory
                         importance: memories.Average(m => m.importance) + 0.3f
                     );
 
-                    archiveEntry.AddTag("手动归档");
-                    archiveEntry.AddTag($"源自{memories.Count}条ELS");
+                    archiveEntry.AddTag("Manual Archive");
+                    archiveEntry.AddTag($"From {memories.Count} ELS entries");
                     archiveMemories.Insert(0, archiveEntry);
                     archivedCount++;
                 }

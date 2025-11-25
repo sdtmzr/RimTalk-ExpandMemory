@@ -1,13 +1,13 @@
-﻿using UnityEngine;
-using Verse;
-using RimWorld;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
 
 namespace RimTalk.Memory.UI
 {
     /// <summary>
-    /// 记忆编辑对话框 - 四层记忆系统
+    /// Memory Edit Dialog - Four Layer Memory System
     /// </summary>
     public class Dialog_EditMemory : Window
     {
@@ -27,17 +27,33 @@ namespace RimTalk.Memory.UI
             this.memoryComp = comp;
             this.editedContent = memory.content;
             this.editedNotes = memory.notes ?? "";
-            
-            // 初始化可用标签列表
+            // Initialize available tag list
             availableTags = new List<string>
             {
-                MemoryTags.开心, MemoryTags.悲伤, MemoryTags.愤怒, MemoryTags.焦虑, MemoryTags.平静,
-                MemoryTags.战斗, MemoryTags.袭击, MemoryTags.受伤, MemoryTags.死亡, MemoryTags.完成任务,
-                MemoryTags.闲聊, MemoryTags.深谈, MemoryTags.争吵, MemoryTags.友好, MemoryTags.敌对,
-                MemoryTags.烹饪, MemoryTags.建造, MemoryTags.种植, MemoryTags.采矿, MemoryTags.研究, MemoryTags.医疗,
-                MemoryTags.重要, MemoryTags.紧急
+                MemoryTags.Happy,
+                MemoryTags.Sad,
+                MemoryTags.Angry,
+                MemoryTags.Anxious,
+                MemoryTags.Calm,
+                MemoryTags.Battle,
+                MemoryTags.Raid,
+                MemoryTags.Injured,
+                MemoryTags.Death,
+                MemoryTags.TaskCompleted,
+                MemoryTags.Chat,
+                MemoryTags.DeepTalk,
+                MemoryTags.Quarrel,
+                MemoryTags.Friendly,
+                MemoryTags.Hostile,
+                MemoryTags.Cooking,
+                MemoryTags.Building,
+                MemoryTags.Planting,
+                MemoryTags.Mining,
+                MemoryTags.Research,
+                MemoryTags.Medical,
+                MemoryTags.Important,
+                MemoryTags.Urgent,
             };
-
             doCloseButton = false;
             doCloseX = true;
             forcePause = true;
@@ -47,71 +63,88 @@ namespace RimTalk.Memory.UI
         public override void DoWindowContents(Rect inRect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0f, 0f, inRect.width, 35f), "编辑记忆");
+            Widgets.Label(new Rect(0f, 0f, inRect.width, 35f), "Edit Memory");
             Text.Font = GameFont.Small;
 
             float curY = 45f;
 
-            // 记忆信息
+            // Memory info
             Rect infoRect = new Rect(0f, curY, inRect.width, 60f);
             GUI.color = Color.gray;
-            Widgets.Label(new Rect(infoRect.x, infoRect.y, infoRect.width, 25f), 
-                $"类型: {memory.TypeName}  |  层级: {memory.LayerName}  |  时间: {memory.TimeAgoString}");
-            Widgets.Label(new Rect(infoRect.x, infoRect.y + 25f, infoRect.width, 25f), 
-                $"重要性: {memory.importance:F2}  |  活跃度: {memory.activity:F2}");
+            Widgets.Label(
+                new Rect(infoRect.x, infoRect.y, infoRect.width, 25f),
+                $"Type: {memory.TypeName}  |  Layer: {memory.LayerName}  |  Time: {memory.TimeAgoString}"
+            );
+            Widgets.Label(
+                new Rect(infoRect.x, infoRect.y + 25f, infoRect.width, 25f),
+                $"Importance: {memory.importance:F2}  |  Activity: {memory.activity:F2}"
+            );
             GUI.color = Color.white;
             curY += 65f;
 
-            // 内容编辑
-            Widgets.Label(new Rect(0f, curY, inRect.width, 25f), "内容:");
+            // Content edit
+            Widgets.Label(new Rect(0f, curY, inRect.width, 25f), "Content:");
             curY += 25f;
-            
+
             Rect contentRect = new Rect(0f, curY, inRect.width, 80f);
-            // 使用 TextArea 代替 TextAreaScrollable（RimWorld 1.5+）
             editedContent = Widgets.TextArea(contentRect, editedContent);
             curY += 85f;
 
-            // 备注编辑
-            Widgets.Label(new Rect(0f, curY, inRect.width, 25f), "备注:");
+            // Notes edit
+            Widgets.Label(new Rect(0f, curY, inRect.width, 25f), "Notes:");
             curY += 25f;
-            
+
             Rect notesRect = new Rect(0f, curY, inRect.width, 60f);
             editedNotes = Widgets.TextArea(notesRect, editedNotes);
             curY += 65f;
 
-            // 标签管理
-            Widgets.Label(new Rect(0f, curY, inRect.width, 25f), "标签:");
+            // Tag management
+            Widgets.Label(new Rect(0f, curY, inRect.width, 25f), "Tags:");
             curY += 25f;
 
             DrawTagsSection(new Rect(0f, curY, inRect.width, 100f));
             curY += 105f;
 
-            // 固定选项
+            // Pin option
             Rect pinnedRect = new Rect(0f, curY, inRect.width, 30f);
             bool wasPinned = memory.isPinned;
-            Widgets.CheckboxLabeled(pinnedRect, "固定此记忆（不会被删除或衰减）", ref memory.isPinned);
+            Widgets.CheckboxLabeled(
+                pinnedRect,
+                "Pin this memory (will not be deleted or decayed)",
+                ref memory.isPinned
+            );
             if (memory.isPinned != wasPinned)
             {
                 if (memory.isPinned)
                 {
-                    memory.AddTag(MemoryTags.重要);
+                    memory.AddTag(MemoryTags.Important);
                 }
             }
             curY += 35f;
 
-            // 底部按钮
+            // Bottom buttons
             float buttonWidth = 120f;
             float buttonY = inRect.height - 40f;
-            
-            // 保存按钮
-            if (Widgets.ButtonText(new Rect(inRect.width - buttonWidth * 2 - 10f, buttonY, buttonWidth, 35f), "保存"))
+
+            // Save button
+            if (
+                Widgets.ButtonText(
+                    new Rect(inRect.width - buttonWidth * 2 - 10f, buttonY, buttonWidth, 35f),
+                    "Save"
+                )
+            )
             {
                 SaveChanges();
                 Close();
             }
 
-            // 取消按钮
-            if (Widgets.ButtonText(new Rect(inRect.width - buttonWidth, buttonY, buttonWidth, 35f), "取消"))
+            // Cancel button
+            if (
+                Widgets.ButtonText(
+                    new Rect(inRect.width - buttonWidth, buttonY, buttonWidth, 35f),
+                    "Cancel"
+                )
+            )
             {
                 Close();
             }
@@ -124,70 +157,80 @@ namespace RimTalk.Memory.UI
 
             float curY = 0f;
 
-            // 当前标签（可移除）
+            // Current tags (removable)
             if (memory.tags != null && memory.tags.Any())
             {
                 foreach (var tag in memory.tags.ToList())
                 {
                     Rect tagRect = new Rect(0f, curY, viewRect.width, 22f);
-                    
-                    // 标签名称
-                    Rect labelRect = new Rect(tagRect.x + 5f, tagRect.y, tagRect.width - 70f, tagRect.height);
+
+                    // Tag name
+                    Rect labelRect = new Rect(
+                        tagRect.x + 5f,
+                        tagRect.y,
+                        tagRect.width - 70f,
+                        tagRect.height
+                    );
                     Widgets.Label(labelRect, $"✓ {tag}");
-                    
-                    // 移除按钮
+
+                    // Remove button
                     Rect removeRect = new Rect(tagRect.xMax - 60f, tagRect.y, 55f, 22f);
-                    if (Widgets.ButtonText(removeRect, "移除"))
+                    if (Widgets.ButtonText(removeRect, "Remove"))
                     {
                         memory.RemoveTag(tag);
                     }
-                    
+
                     curY += 25f;
                 }
-                
+
                 curY += 5f;
                 Widgets.DrawLineHorizontal(0f, curY, viewRect.width);
                 curY += 10f;
             }
 
-            // 可用标签（可添加）
+            // Available tags (addable)
             foreach (var tag in availableTags)
             {
                 if (memory.tags != null && memory.tags.Contains(tag))
                     continue;
 
                 Rect tagRect = new Rect(0f, curY, viewRect.width, 22f);
-                
-                // 标签名称
-                Rect labelRect = new Rect(tagRect.x + 5f, tagRect.y, tagRect.width - 70f, tagRect.height);
+
+                // Tag name
+                Rect labelRect = new Rect(
+                    tagRect.x + 5f,
+                    tagRect.y,
+                    tagRect.width - 70f,
+                    tagRect.height
+                );
                 GUI.color = Color.gray;
                 Widgets.Label(labelRect, tag);
                 GUI.color = Color.white;
-                
-                // 添加按钮
+
+                // Add button
                 Rect addRect = new Rect(tagRect.xMax - 60f, tagRect.y, 55f, 22f);
-                if (Widgets.ButtonText(addRect, "添加"))
+                if (Widgets.ButtonText(addRect, "Add"))
                 {
                     memory.AddTag(tag);
                 }
-                
+
                 curY += 25f;
             }
 
-            // 自定义标签输入
+            // Custom tag input
             curY += 5f;
             Widgets.DrawLineHorizontal(0f, curY, viewRect.width);
             curY += 10f;
-            
+
             Rect customLabelRect = new Rect(0f, curY, viewRect.width, 22f);
-            Widgets.Label(customLabelRect, "自定义标签:");
+            Widgets.Label(customLabelRect, "Custom Tag:");
             curY += 25f;
-            
+
             Rect inputRect = new Rect(0f, curY, viewRect.width - 70f, 22f);
             newTagInput = Widgets.TextField(inputRect, newTagInput);
-            
+
             Rect addCustomRect = new Rect(viewRect.width - 60f, curY, 55f, 22f);
-            if (Widgets.ButtonText(addCustomRect, "添加") && !string.IsNullOrWhiteSpace(newTagInput))
+            if (Widgets.ButtonText(addCustomRect, "Add") && !string.IsNullOrWhiteSpace(newTagInput))
             {
                 memory.AddTag(newTagInput.Trim());
                 newTagInput = "";
@@ -199,14 +242,14 @@ namespace RimTalk.Memory.UI
         private void SaveChanges()
         {
             memoryComp.EditMemory(memory.id, editedContent, editedNotes);
-            
-            // 添加用户编辑标签
-            if (!memory.tags.Contains(MemoryTags.用户编辑))
+
+            // Add user edited tag
+            if (!memory.tags.Contains(MemoryTags.UserEdited))
             {
-                memory.AddTag(MemoryTags.用户编辑);
+                memory.AddTag(MemoryTags.UserEdited);
             }
 
-            Messages.Message($"记忆已更新", MessageTypeDefOf.TaskCompletion);
+            Messages.Message($"Memory updated", MessageTypeDefOf.TaskCompletion);
         }
     }
 }

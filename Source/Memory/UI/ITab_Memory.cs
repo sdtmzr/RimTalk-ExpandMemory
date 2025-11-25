@@ -14,8 +14,8 @@ namespace RimTalk.Memory.UI
     {
         private Vector2 scrollPosition = Vector2.zero;
         private MemoryType? filterType = null;
-        private bool showShortTerm = true; // 默认显示短期记忆
-        private bool showLongTerm = true;  // 默认显示长期记忆
+        private bool showShortTerm = true; // Default: show short-term memory
+        private bool showLongTerm = true;  // Default: show long-term memory
 
         public ITab_Memory()
         {
@@ -46,7 +46,7 @@ namespace RimTalk.Memory.UI
             Rect filterRect = new Rect(0f, 45f, rect.width, 30f);
             DrawFilterButtons(filterRect);
 
-            // Memory type toggle buttons (短期/长期切换)
+            // Memory type toggle buttons (Short-term/Long-term switch)
             Rect toggleRect = new Rect(0f, 80f, rect.width, 30f);
             DrawMemoryTypeToggles(toggleRect);
 
@@ -63,21 +63,21 @@ namespace RimTalk.Memory.UI
 
         private void DrawFilterButtons(Rect rect)
         {
-            // 动态按钮数量：1个“全部”+枚举中的记忆类型按钮（排除未实现 Observation）
+            // Dynamic button count: 1 "All" + enum memory type buttons (exclude unimplemented Observation)
             var types = System.Enum.GetValues(typeof(MemoryType)).Cast<MemoryType>()
-                .Where(t => t != MemoryType.Observation) // 过滤未实现类型
+                .Where(t => t != MemoryType.Observation) // Filter unimplemented type
                 .ToList();
-            int totalButtons = types.Count + 1; // 包含“全部”
+            int totalButtons = types.Count + 1; // Include "All"
             float buttonWidth = rect.width / totalButtons;
 
-            // 全部按钮
+            // All button
             Rect allRect = new Rect(rect.x, rect.y, buttonWidth, rect.height);
             if (Widgets.ButtonText(allRect, "RimTalk_Filter_All".Translate()))
             {
                 filterType = null;
             }
 
-            // 具体类型按钮
+            // Specific type buttons
             for (int i = 0; i < types.Count; i++)
             {
                 MemoryType type = types[i];
@@ -94,13 +94,13 @@ namespace RimTalk.Memory.UI
         {
             float buttonWidth = rect.width / 2f;
             
-            // 短期记忆按钮
+            // Short-term memory button
             Rect shortTermRect = new Rect(rect.x, rect.y, buttonWidth - 2f, rect.height);
-            string shortTermLabel = "短期记忆" + (showShortTerm ? " ✓" : "");
+            string shortTermLabel = "Short-term Memory" + (showShortTerm ? " ✓" : "");
             if (Widgets.ButtonText(shortTermRect, shortTermLabel))
             {
                 bool newShowShortTerm = !showShortTerm;
-                // 确保至少有一个被选中
+                // Ensure at least one is selected
                 if (!newShowShortTerm && !showLongTerm)
                 {
                     showLongTerm = true;
@@ -108,13 +108,13 @@ namespace RimTalk.Memory.UI
                 showShortTerm = newShowShortTerm;
             }
             
-            // 长期记忆按钮
+            // Long-term memory button
             Rect longTermRect = new Rect(rect.x + buttonWidth + 2f, rect.y, buttonWidth - 2f, rect.height);
-            string longTermLabel = "长期记忆" + (showLongTerm ? " ✓" : "");
+            string longTermLabel = "Long-term Memory" + (showLongTerm ? " ✓" : "");
             if (Widgets.ButtonText(longTermRect, longTermLabel))
             {
                 bool newShowLongTerm = !showLongTerm;
-                // 确保至少有一个被选中
+                // Ensure at least one is selected
                 if (!newShowLongTerm && !showShortTerm)
                 {
                     showShortTerm = true;
@@ -127,7 +127,7 @@ namespace RimTalk.Memory.UI
         {
             Text.Anchor = TextAnchor.MiddleLeft;
             
-            // 使用四层记忆架构的设置
+            // Use four-layer memory architecture settings
             string stats = $"SCM: {memoryComp.SituationalMemories.Count}/{RimTalkMemoryPatchMod.Settings.maxSituationalMemories} | " +
                           $"ELS: {memoryComp.EventLogMemories.Count}/{RimTalkMemoryPatchMod.Settings.maxEventLogMemories}";
             
@@ -139,7 +139,7 @@ namespace RimTalk.Memory.UI
         {
             List<MemoryListEntry> allMemories = new List<MemoryListEntry>();
             
-            // 根据切换按钮决定显示哪些记忆
+            // Decide which memories to show based on toggle buttons
             if (showShortTerm)
             {
                 foreach (var memory in memoryComp.ShortTermMemories)
@@ -168,7 +168,7 @@ namespace RimTalk.Memory.UI
                 }
             }
 
-            // 固定行高（内容截断+Tooltip）
+            // Fixed row height (truncate content + Tooltip)
             float rowHeight = 80f;
             Rect viewRect = new Rect(0f, 0f, rect.width - 16f, allMemories.Count * rowHeight);
             
@@ -206,10 +206,10 @@ namespace RimTalk.Memory.UI
             
             Widgets.Label(headerRect, header);
 
-            // Content - 固定高度，截断显示，但添加 Tooltip
+            // Content - fixed height, truncate display, add Tooltip
             Text.Font = GameFont.Small;
             
-            // 截断到合适长度显示
+            // Truncate to suitable length for display
             string displayText = memory.content;
             if (displayText.Length > 80)
             {
@@ -219,7 +219,7 @@ namespace RimTalk.Memory.UI
             Rect contentRect = new Rect(innerRect.x, innerRect.y + 22f, innerRect.width, 40f);
             Widgets.Label(contentRect, displayText);
             
-            // 添加 Tooltip 显示完整内容
+            // Add Tooltip to show full content
             if (Mouse.IsOver(contentRect))
             {
                 TooltipHandler.TipRegion(contentRect, memory.content);

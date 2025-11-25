@@ -1,5 +1,4 @@
-
-/.config
+/config
 /*.sln 
 /obj
 .idea
@@ -215,6 +214,7 @@ DocProject/Help/html
 publish/
 
 # Publish Web Output
+!publish/
 *.[Pp]ublish.xml
 *.azurePubxml
 # Note: Comment the next line if you want to checkin your web deploy settings,
@@ -435,4 +435,5 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+!RimTalkMemoryPatch.pdb
 

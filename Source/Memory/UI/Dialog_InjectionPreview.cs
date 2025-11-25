@@ -9,7 +9,7 @@ using RimTalk.MemoryPatch;
 namespace RimTalk.Memory.Debug
 {
     /// <summary>
-    /// 调试预览器 - 模拟RimTalk预期发送的JSON，分析记忆和常识注入内容
+    /// Debug Previewer - Simulate expected RimTalk JSON, analyze memory and knowledge injection content
     /// </summary>
     public class Dialog_InjectionPreview : Window
     {
@@ -40,16 +40,16 @@ namespace RimTalk.Memory.Debug
         {
             float yPos = 0f;
 
-            // 标题
+            // Title
             Text.Font = GameFont.Medium;
             GUI.color = new Color(1f, 0.9f, 0.7f);
-            Widgets.Label(new Rect(0f, yPos, 500f, 35f), "🔍 调试预览器 - RimTalk JSON 模拟");
+            Widgets.Label(new Rect(0f, yPos, 500f, 35f), "🔍 Debug Previewer - RimTalk JSON Simulation");
             GUI.color = Color.white;
             Text.Font = GameFont.Small;
             yPos += 40f;
 
-            // 殖民者选择器（当前角色 + 目标角色）
-            DrawPawnSelectors(new Rect(0f, yPos, inRect.width, 80f));  // ⬅️ 增加高度
+            // Colonist selector (current + target)
+            DrawPawnSelectors(new Rect(0f, yPos, inRect.width, 80f));  // ⬅️ Increased height
             yPos += 85f;
 
             if (selectedPawn == null)
@@ -57,45 +57,45 @@ namespace RimTalk.Memory.Debug
                 Text.Anchor = TextAnchor.MiddleCenter;
                 GUI.color = Color.gray;
                 Widgets.Label(new Rect(0f, inRect.height / 2 - 20f, inRect.width, 40f), 
-                    "没有可用的殖民者\n\n请进入游戏并加载存档");
+                    "No available colonist\n\nPlease enter the game and load a save");
                 GUI.color = Color.white;
                 Text.Anchor = TextAnchor.UpperLeft;
                 return;
             }
 
-            // 统计信息
+            // Statistics
             DrawStats(new Rect(0f, yPos, inRect.width, 80f));
             yPos += 85f;
 
-            // 刷新按钮
+            // Refresh button
             Rect refreshButtonRect = new Rect(inRect.width - 110f, yPos, 100f, 35f);
-            if (Widgets.ButtonText(refreshButtonRect, "刷新预览"))
+            if (Widgets.ButtonText(refreshButtonRect, "Refresh Preview"))
             {
                 RefreshPreview();
             }
             yPos += 40f;
 
-            // 预览区域
+            // Preview area
             Rect previewRect = new Rect(0f, yPos, inRect.width, inRect.height - yPos - 50f);
             DrawPreview(previewRect);
         }
 
         private void DrawPawnSelectors(Rect rect)
         {
-            // 第一行：当前角色选择器
+            // First row: current pawn selector
             GUI.color = new Color(0.8f, 0.9f, 1f);
-            Widgets.Label(new Rect(rect.x, rect.y, 120f, rect.height / 2), "当前角色：");
+            Widgets.Label(new Rect(rect.x, rect.y, 120f, rect.height / 2), "Current Pawn:");
             GUI.color = Color.white;
 
             Rect buttonRect = new Rect(rect.x + 130f, rect.y, 200f, 35f);
             
-            string label = selectedPawn != null ? selectedPawn.LabelShort : "无";
+            string label = selectedPawn != null ? selectedPawn.LabelShort : "None";
             if (Widgets.ButtonText(buttonRect, label))
             {
                 ShowPawnSelectionMenu(isPrimary: true);
             }
 
-            // 显示选中殖民者的基本信息
+            // Show selected pawn basic info
             if (selectedPawn != null)
             {
                 GUI.color = Color.gray;
@@ -106,21 +106,21 @@ namespace RimTalk.Memory.Debug
                 GUI.color = Color.white;
             }
 
-            // 第二行：目标角色选择器 ⭐ 新增
+            // Second row: target pawn selector ⭐ 新增
             float secondRowY = rect.y + 40f;
             GUI.color = new Color(1f, 0.9f, 0.8f);
-            Widgets.Label(new Rect(rect.x, secondRowY, 120f, rect.height / 2), "目标角色：");
+            Widgets.Label(new Rect(rect.x, secondRowY, 120f, rect.height / 2), "Target Pawn:");
             GUI.color = Color.white;
 
             Rect targetButtonRect = new Rect(rect.x + 130f, secondRowY, 200f, 35f);
             
-            string targetLabel = targetPawn != null ? targetPawn.LabelShort : "无（点击选择）";
+            string targetLabel = targetPawn != null ? targetPawn.LabelShort : "None (Click to select)";
             if (Widgets.ButtonText(targetButtonRect, targetLabel))
             {
                 ShowPawnSelectionMenu(isPrimary: false);
             }
 
-            // 显示目标角色信息
+            // Show target pawn info
             if (targetPawn != null)
             {
                 GUI.color = Color.gray;
@@ -130,18 +130,18 @@ namespace RimTalk.Memory.Debug
                 Widgets.Label(new Rect(rect.x + 340f, secondRowY + 8f, 300f, rect.height / 2), targetInfo);
                 GUI.color = Color.white;
                 
-                // 清除按钮
+                // Clear button
                 Rect clearButtonRect = new Rect(rect.x + 650f, secondRowY, 80f, 35f);
-                if (Widgets.ButtonText(clearButtonRect, "清除"))
+                if (Widgets.ButtonText(clearButtonRect, "Clear"))
                 {
                     targetPawn = null;
-                    cachedPreview = ""; // 清空缓存
+                    cachedPreview = ""; // Clear cache
                 }
             }
         }
 
         /// <summary>
-        /// 显示Pawn选择菜单（支持主要角色和目标角色）
+        /// Show Pawn selection menu (supports primary and target pawn)
         /// </summary>
         private void ShowPawnSelectionMenu(bool isPrimary)
         {
@@ -159,7 +159,7 @@ namespace RimTalk.Memory.Debug
                     // 如果是选择目标角色，且与当前角色相同，添加提示
                     if (!isPrimary && selectedPawn != null && pawn == selectedPawn)
                     {
-                        optionLabel += " (与当前角色相同)";
+                        optionLabel += " (Same as current)";
                     }
                     
                     options.Add(new FloatMenuOption(optionLabel, delegate
@@ -196,7 +196,7 @@ namespace RimTalk.Memory.Debug
             if (memoryComp == null)
             {
                 GUI.color = Color.yellow;
-                Widgets.Label(rect, "该殖民者没有记忆组件");
+                Widgets.Label(rect, "This colonist does not have a memory component");
                 GUI.color = Color.white;
                 return;
             }
@@ -210,13 +210,13 @@ namespace RimTalk.Memory.Debug
 
             // 第一行 - 记忆统计
             GUI.color = new Color(0.8f, 1f, 0.8f);
-            Widgets.Label(new Rect(x, innerRect.y, 150f, lineHeight), "记忆层级统计：");
+            Widgets.Label(new Rect(x, innerRect.y, 150f, lineHeight), "Memory Layer Stats:");
             GUI.color = Color.white;
 
             x += 120f;
             GUI.color = new Color(0.7f, 0.7f, 1f);
             Widgets.Label(new Rect(x, innerRect.y, 200f, lineHeight), 
-                $"ABM: {memoryComp.ActiveMemories.Count}/6 (固定，不注入)");
+                $"ABM: {memoryComp.ActiveMemories.Count}/6 (Pinned, not injected)");
             GUI.color = Color.white;
             
             x += 220f;
@@ -234,7 +234,7 @@ namespace RimTalk.Memory.Debug
             // 第二行 - 常识统计
             x = innerRect.x;
             GUI.color = new Color(1f, 1f, 0.8f);
-            Widgets.Label(new Rect(x, innerRect.y + lineHeight + 5f, 150f, lineHeight), "常识库统计：");
+            Widgets.Label(new Rect(x, innerRect.y + lineHeight + 5f, 150f, lineHeight), "Knowledge Base Stats:");
             GUI.color = Color.white;
 
             x += 120f;
@@ -243,22 +243,22 @@ namespace RimTalk.Memory.Debug
             int enabledKnowledge = library.Entries.Count(e => e.isEnabled);
             
             Widgets.Label(new Rect(x, innerRect.y + lineHeight + 5f, 300f, lineHeight), 
-                $"总数: {totalKnowledge} | 启用: {enabledKnowledge}");
+                $"Total: {totalKnowledge} | Enabled: {enabledKnowledge}");
 
             // 第三行 - 注入配置
             x = innerRect.x;
             GUI.color = new Color(0.8f, 0.8f, 1f);
-            Widgets.Label(new Rect(x, innerRect.y + lineHeight * 2 + 10f, 150f, lineHeight), "注入配置：");
+            Widgets.Label(new Rect(x, innerRect.y + lineHeight * 2 + 10f, 150f, lineHeight), "Injection Config:");
             GUI.color = Color.white;
 
             x += 120f;
             var settings = RimTalkMemoryPatchMod.Settings;
             if (settings != null)
             {
-                string mode = settings.useDynamicInjection ? "动态评分" : "静态顺序";
+                string mode = settings.useDynamicInjection ? "Dynamic Scoring" : "Static Order";
                 Widgets.Label(new Rect(x, innerRect.y + lineHeight * 2 + 10f, 700f, lineHeight), 
-                    $"模式: {mode} | 最大记忆: {settings.maxInjectedMemories} | 最大常识: {settings.maxInjectedKnowledge} | " +
-                    $"记忆阈值: {settings.memoryScoreThreshold:F2} | 常识阈值: {settings.knowledgeScoreThreshold:F2}");
+                    $"Mode: {mode} | Max Memories: {settings.maxInjectedMemories} | Max Knowledge: {settings.maxInjectedKnowledge} | " +
+                    $"Memory Threshold: {settings.memoryScoreThreshold:F2} | Knowledge Threshold: {settings.knowledgeScoreThreshold:F2}");
             }
         }
 
@@ -293,21 +293,21 @@ namespace RimTalk.Memory.Debug
         {
             if (selectedPawn == null)
             {
-                cachedPreview = "未选择殖民者";
+                cachedPreview = "No colonist selected";
                 return;
             }
 
             var memoryComp = selectedPawn.TryGetComp<FourLayerMemoryComp>();
             if (memoryComp == null)
             {
-                cachedPreview = "该殖民者没有记忆组件";
+                cachedPreview = "This colonist does not have a memory component";
                 return;
             }
 
             var settings = RimTalkMemoryPatchMod.Settings;
             if (settings == null)
             {
-                cachedPreview = "无法加载Mod设置";
+                cachedPreview = "Unable to load Mod settings";
                 return;
             }
 

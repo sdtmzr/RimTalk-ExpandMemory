@@ -8,48 +8,48 @@ using RimWorld;
 namespace RimTalk.Memory
 {
     /// <summary>
-    /// 工作会话聚合器 - 将频繁的Job事件聚合成有意义的工作记忆
-    /// 例如：将"搬运-木材"重复50次 → "花4小时连续搬运了50次木材"
+    /// Work Session Aggregator - Aggregates frequent Job events into meaningful work memories
+    /// Example: "Haul-Wood" repeated 50 times → "Spent 4 hours continuously hauling wood 50 times"
     /// </summary>
     public static class WorkSessionAggregator
     {
-        // 当前追踪的工作会话（每个Pawn一个）
+        // Currently tracked work sessions (one per Pawn)
         private static Dictionary<Pawn, CurrentWorkSession> activeSessions = new Dictionary<Pawn, CurrentWorkSession>();
         
-        // 配置参数
-        private const int SESSION_TIMEOUT_TICKS = 2500; // 约1小时无活动后结束会话
-        private const int MIN_SESSION_DURATION = 300;   // 最短会话时长（约12秒）
-        private const int MIN_COUNT_FOR_AGGREGATION = 3; // 至少重复3次才聚合
+        // Configuration parameters
+        private const int SESSION_TIMEOUT_TICKS = 2500; // End session after about 1 hour of inactivity
+        private const int MIN_SESSION_DURATION = 300;   // Minimum session duration (about 12 seconds)
+        private const int MIN_COUNT_FOR_AGGREGATION = 3; // Aggregate only if repeated at least 3 times
         
         /// <summary>
-        /// 处理Job开始事件
+        /// Handles Job start event
         /// </summary>
         public static void OnJobStarted(Pawn pawn, JobDef jobDef, Thing target)
         {
             if (pawn == null || jobDef == null) return;
             if (!ShouldTrackJob(jobDef)) return;
             
-            // 获取目标信息
+            // Get target info
             string genericTargetName = GetGenericTargetName(target);
             ThingDef targetDef = target?.def;
             
-            // 检查是否有活跃会话
+            // Check for active session
             if (activeSessions.TryGetValue(pawn, out var session))
             {
-                // 检查是否是相同类型的工作
+                // Check if same type of work
                 if (IsSameWorkType(session, jobDef, genericTargetName))
                 {
-                    // 继续当前会话，更新统计
+                    // Continue current session, update stats
                     session.count++;
                     session.lastActivityTick = Find.TickManager.TicksGame;
                     
-                    // 添加新的目标到集合
+                    // Add new target to collection
                     if (targetDef != null && !session.processedItems.Contains(targetDef))
                     {
                         session.processedItems.Add(targetDef);
                     }
                     
-                    // 添加目标标签
+                    // Add target label
                     if (!string.IsNullOrEmpty(genericTargetName) && !session.targetLabels.Contains(genericTargetName))
                     {
                         session.targetLabels.Add(genericTargetName);
@@ -57,20 +57,20 @@ namespace RimTalk.Memory
                 }
                 else
                 {
-                    // 工作类型改变，结束旧会话，开始新会话
+                    // Work type changed, end old session, start new session
                     FinalizeSession(pawn, session);
                     StartNewSession(pawn, jobDef, genericTargetName, target, targetDef);
                 }
             }
             else
             {
-                // 没有活跃会话，开始新会话
+                // No active session, start new session
                 StartNewSession(pawn, jobDef, genericTargetName, target, targetDef);
             }
         }
         
         /// <summary>
-        /// 定期检查会话超时
+        /// Periodically checks for session timeouts
         /// </summary>
         public static void CheckSessionTimeouts()
         {
@@ -84,7 +84,7 @@ namespace RimTalk.Memory
                 var pawn = kvp.Key;
                 var session = kvp.Value;
                 
-                // 检查是否超时
+                // Check for timeout
                 if (currentTick - session.lastActivityTick > SESSION_TIMEOUT_TICKS)
                 {
                     FinalizeSession(pawn, session);
@@ -92,7 +92,7 @@ namespace RimTalk.Memory
                 }
             }
             
-            // 清理过期会话
+            // Clean up expired sessions
             foreach (var pawn in expiredPawns)
             {
                 activeSessions.Remove(pawn);
@@ -100,7 +100,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 手动结束会话（例如Pawn死亡、离开地图）
+        /// Manually end session (e.g. Pawn dies or leaves map)
         /// </summary>
         public static void ForceEndSession(Pawn pawn)
         {
@@ -143,23 +143,23 @@ namespace RimTalk.Memory
         {
             if (Find.TickManager == null) return;
             
-            // 检查是否满足聚合条件
+            // Check if aggregation conditions are met
             int duration = Find.TickManager.TicksGame - session.startTimeTick;
             
             if (duration < MIN_SESSION_DURATION || session.count < MIN_COUNT_FOR_AGGREGATION)
             {
-                // 太短或太少，不值得记录
+                // Too short or too few, not worth recording
                 return;
             }
             
-            // 生成聚合文本
+            // Generate aggregated text
             string aggregatedText = GenerateAggregatedText(session, duration);
             
-            // 传递给现有记忆系统
+            // Pass to existing memory system
             var memoryComp = pawn.TryGetComp<FourLayerMemoryComp>();
             if (memoryComp != null)
             {
-                // 使用中等重要性，因为是聚合后的工作记忆
+                // Use medium importance, since it's aggregated work memory
                 float importance = CalculateImportance(session, duration);
                 memoryComp.AddActiveMemory(aggregatedText, MemoryType.Action, importance);
                 
@@ -174,20 +174,20 @@ namespace RimTalk.Memory
         {
             var sb = new StringBuilder();
             
-            // 时长描述
+            // Duration description
             string durationDesc = GetDurationDescription(durationTicks);
             
-            // 工作类型描述
+            // Job type description
             string jobDesc = GetJobDescription(session.jobDef);
             
-            // 构建目标描述
+            // Build target description
             string targetDesc = BuildTargetDescription(session);
             
-            // 生成自然语言文本
+            // Generate natural language text
             if (session.count >= 10)
             {
-                // 大量重复："花4小时连续搬运了50次 木材、钢铁"
-                sb.Append($"花{durationDesc}连续{jobDesc}了{session.count}次");
+                // Many repetitions: "Spent 4 hours continuously hauling 50 times wood, steel"
+                sb.Append($"Spent {durationDesc} continuously {jobDesc} {session.count} times");
                 if (!string.IsNullOrEmpty(targetDesc))
                 {
                     sb.Append($" {targetDesc}");
@@ -195,8 +195,8 @@ namespace RimTalk.Memory
             }
             else
             {
-                // 少量重复："2小时内搬运了5次 木材"
-                sb.Append($"{durationDesc}内{jobDesc}了{session.count}次");
+                // Few repetitions: "Hauled 5 times in 2 hours wood"
+                sb.Append($"{durationDesc} {jobDesc} {session.count} times");
                 if (!string.IsNullOrEmpty(targetDesc))
                 {
                     sb.Append($" {targetDesc}");
@@ -207,7 +207,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 构建目标描述（支持多个目标）
+        /// Build target description (supports multiple targets)
         /// </summary>
         private static string BuildTargetDescription(CurrentWorkSession session)
         {
@@ -216,66 +216,66 @@ namespace RimTalk.Memory
             
             if (session.targetLabels.Count == 1)
             {
-                // 单个目标："木材"
+                // Single target: "wood"
                 return session.targetLabels[0];
             }
             else if (session.targetLabels.Count <= 3)
             {
-                // 少量目标："木材、钢铁、零部件"
-                return string.Join("、", session.targetLabels);
+                // Few targets: "wood, steel, component"
+                return string.Join(", ", session.targetLabels);
             }
             else
             {
-                // 大量目标："木材、钢铁、零部件等4种物品"
+                // Many targets: "wood, steel, component and 4 other items"
                 var first3 = session.targetLabels.Take(3);
-                return $"{string.Join("、", first3)}等{session.targetLabels.Count}种物品";
+                return $"{string.Join(", ", first3)} and {session.targetLabels.Count} other items";
             }
         }
         
         private static float CalculateImportance(CurrentWorkSession session, int duration)
         {
-            // 基础重要性：0.4（工作记忆略低于单次事件的0.5）
+            // Base importance: 0.4 (work memory is slightly less than single event 0.5)
             float importance = 0.4f;
             
-            // 根据持续时间调整（长时间工作更重要）
-            if (duration > 15000) // 超过10小时
+            // Adjust by duration (longer work is more important)
+            if (duration > 15000) // Over 10 hours
                 importance += 0.2f;
-            else if (duration > 7500) // 超过5小时
+            else if (duration > 7500) // Over 5 hours
                 importance += 0.1f;
             
-            // 根据重复次数调整
+            // Adjust by repetition count
             if (session.count >= 20)
                 importance += 0.15f;
             else if (session.count >= 10)
                 importance += 0.1f;
             
-            // 特殊工作类型加成
+            // Bonus for special work types
             if (IsHighPriorityJob(session.jobDef))
                 importance += 0.1f;
             
-            return Math.Min(importance, 0.8f); // 上限0.8
+            return Math.Min(importance, 0.8f); // Max 0.8
         }
         
         /// <summary>
-        /// 判断某个Job类型是否应该被聚合（而不是单独记录）
+        /// Determines if a Job type should be aggregated (instead of recorded individually)
         /// </summary>
         public static bool IsJobBeingAggregated(JobDef jobDef)
         {
             if (jobDef == null) return false;
             
-            // 可重复的工作类型应该被聚合
+            // Repeatable work types should be aggregated
             string defName = jobDef.defName;
             
-            if (defName.Contains("Haul")) return true;      // 搬运
-            if (defName.Contains("Construct")) return true; // 建造
-            if (defName.Contains("Plant")) return true;     // 种植
-            if (defName.Contains("Harvest")) return true;   // 收获
-            if (defName.Contains("Mine")) return true;      // 采矿
-            if (defName.Contains("Clean")) return true;     // 清洁
-            if (defName.Contains("Cook")) return true;      // 烹饪
-            if (defName.Contains("Repair")) return true;    // 修理
+            if (defName.Contains("Haul")) return true;      // Hauling
+            if (defName.Contains("Construct")) return true; // Construction
+            if (defName.Contains("Plant")) return true;     // Planting
+            if (defName.Contains("Harvest")) return true;   // Harvesting
+            if (defName.Contains("Mine")) return true;      // Mining
+            if (defName.Contains("Clean")) return true;     // Cleaning
+            if (defName.Contains("Cook")) return true;      // Cooking
+            if (defName.Contains("Repair")) return true;    // Repairing
             
-            // 其他工作类型保持单独记录（如研究、治疗等）
+            // Other work types are recorded individually (e.g. research, treatment, etc.)
             return false;
         }
         
@@ -283,7 +283,7 @@ namespace RimTalk.Memory
         {
             if (jobDef == null) return false;
             
-            // 过滤不值得追踪的Job
+            // Filter out jobs not worth tracking
             if (jobDef == JobDefOf.Goto) return false;
             if (jobDef == JobDefOf.Wait) return false;
             if (jobDef == JobDefOf.Wait_Downed) return false;
@@ -292,7 +292,7 @@ namespace RimTalk.Memory
             string defName = jobDef.defName;
             if (defName.Contains("Wait")) return false;
             
-            // 战斗和社交不聚合（已经有专门的高重要性处理）
+            // Combat and social jobs are not aggregated (already handled with high importance)
             if (jobDef == JobDefOf.AttackMelee) return false;
             if (jobDef == JobDefOf.AttackStatic) return false;
             if (jobDef == JobDefOf.SocialFight) return false;
@@ -304,15 +304,15 @@ namespace RimTalk.Memory
         
         private static bool IsSameWorkType(CurrentWorkSession session, JobDef newJobDef, string newTargetName)
         {
-            // Job类型必须相同
+            // Job type must be the same
             if (session.jobDef != newJobDef)
                 return false;
             
-            // 如果是通用Job（没有特定目标），直接认为相同
+            // If generic job (no specific target), consider same
             if (string.IsNullOrEmpty(session.genericTargetName) && string.IsNullOrEmpty(newTargetName))
                 return true;
             
-            // 都有目标名称，认为是同类工作
+            // Both have target names, consider same type of work
             if (!string.IsNullOrEmpty(session.genericTargetName) || !string.IsNullOrEmpty(newTargetName))
                 return true;
             
@@ -323,7 +323,7 @@ namespace RimTalk.Memory
         {
             if (target == null) return "";
             
-            // 对于建筑：使用蓝图的目标
+            // For buildings: use blueprint's target
             if (target is Blueprint blueprint)
             {
                 return blueprint.def.entityDefToBuild?.label ?? "";
@@ -334,14 +334,14 @@ namespace RimTalk.Memory
                 return frame.def.entityDefToBuild?.label ?? "";
             }
             
-            // 获取标签
+            // Get label
             string label = target.def?.label ?? "";
             
-            // 使用正则表达式过滤无意义的名称
+            // Use regex to filter meaningless names
             if (string.IsNullOrEmpty(label))
                 return "";
             
-            // 正则：匹配 Target[A-Z]、Target开头、或纯数字
+            // Regex: match Target[A-Z], starts with Target, or pure numbers
             if (System.Text.RegularExpressions.Regex.IsMatch(label, @"^Target[A-Z]?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 return "";
             
@@ -358,33 +358,33 @@ namespace RimTalk.Memory
         {
             float hours = ticks / 2500f;
             
-            if (hours < 1f) return "不到1小时";
-            if (hours < 2f) return "约1小时";
-            if (hours < 4f) return "约2-3小时";
-            if (hours < 8f) return "约半天";
-            if (hours < 16f) return "约大半天";
-            return "整天";
+            if (hours < 1f) return "less than 1 hour";
+            if (hours < 2f) return "about 1 hour";
+            if (hours < 4f) return "about 2-3 hours";
+            if (hours < 8f) return "about half a day";
+            if (hours < 16f) return "about most of the day";
+            return "all day";
         }
         
         private static string GetJobDescription(JobDef jobDef)
         {
-            if (jobDef == null) return "工作";
+            if (jobDef == null) return "work";
             
-            // 特殊处理一些常见Job
+            // Special handling for common jobs
             string defName = jobDef.defName;
             
-            if (defName.Contains("Construct")) return "建造";
-            if (defName.Contains("Cook")) return "烹饪";
-            if (defName.Contains("Plant")) return "种植";
-            if (defName.Contains("Harvest")) return "收获";
-            if (defName.Contains("Mine")) return "采矿";
-            if (defName.Contains("Haul")) return "搬运";
-            if (defName.Contains("Clean")) return "清洁";
-            if (defName.Contains("Research")) return "研究";
-            if (defName.Contains("Doctor")) return "治疗";
-            if (defName.Contains("Repair")) return "修理";
+            if (defName.Contains("Construct")) return "constructing";
+            if (defName.Contains("Cook")) return "cooking";
+            if (defName.Contains("Plant")) return "planting";
+            if (defName.Contains("Harvest")) return "harvesting";
+            if (defName.Contains("Mine")) return "mining";
+            if (defName.Contains("Haul")) return "hauling";
+            if (defName.Contains("Clean")) return "cleaning";
+            if (defName.Contains("Research")) return "researching";
+            if (defName.Contains("Doctor")) return "treating";
+            if (defName.Contains("Repair")) return "repairing";
             
-            // 使用Job的reportString作为默认描述
+            // Use Job's reportString as default description
             return jobDef.reportString ?? jobDef.defName;
         }
         
@@ -392,7 +392,7 @@ namespace RimTalk.Memory
         {
             if (jobDef == null) return false;
             
-            // 重要工作：研究、医疗、建造
+            // Important jobs: research, medical, construction
             string defName = jobDef.defName;
             
             if (defName.Contains("Research")) return true;
@@ -404,19 +404,19 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 当前工作会话状态
+        /// Current work session state
         /// </summary>
         private class CurrentWorkSession
         {
             public Pawn pawn;
             public JobDef jobDef;
-            public string genericTargetName;      // 保留用于单一目标的情况
+            public string genericTargetName;      // Reserved for single target cases
             public int startTimeTick;
             public int lastActivityTick;
             public int count;
-            public List<ThingDef> processedItems; // 所有处理过的物品种类
-            public ThingDef primaryTargetDef;     // 主要目标类型（用于判断是否应该结束会话）
-            public List<string> targetLabels;     // 收集的所有目标标签
+            public List<ThingDef> processedItems; // All processed item types
+            public ThingDef primaryTargetDef;     // Main target type (used to determine if session should end)
+            public List<string> targetLabels;     // All collected target labels
         }
     }
 }

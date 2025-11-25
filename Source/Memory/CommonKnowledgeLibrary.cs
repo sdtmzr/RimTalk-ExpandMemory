@@ -7,18 +7,18 @@ using Verse;
 namespace RimTalk.Memory
 {
     /// <summary>
-    /// 常识条目
+    /// Common Knowledge Entry
     /// </summary>
     public class CommonKnowledgeEntry : IExposable
     {
         public string id;
-        public string tag;          // 标签（支持多个，用逗号分隔）
-        public string content;      // 内容（用于注入）
-        public float importance;    // 重要性
-        public List<string> keywords; // 关键词（可选，用户手动设置，不导出导入）
-        public bool isEnabled;      // 是否启用
+        public string tag;          // Tag (supports multiple, separated by comma)
+        public string content;      // Content (for injection)
+        public float importance;    // Importance
+        public List<string> keywords; // Keywords (optional, user set, not exported/imported)
+        public bool isEnabled;      // Is enabled
         
-        private List<string> cachedTags; // 缓存分割后的标签列表
+        private List<string> cachedTags; // Cache for split tag list
 
         public CommonKnowledgeEntry()
         {
@@ -46,12 +46,12 @@ namespace RimTalk.Memory
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (keywords == null) keywords = new List<string>();
-                cachedTags = null; // 清除缓存，强制重新解析
+                cachedTags = null; // Clear cache, force re-parse
             }
         }
 
         /// <summary>
-        /// 获取标签列表（支持逗号分隔）
+        /// Get tag list (supports comma separation)
         /// </summary>
         public List<string> GetTags()
         {
@@ -64,7 +64,7 @@ namespace RimTalk.Memory
                 return cachedTags;
             }
             
-            // 分割标签（支持逗号、顿号、分号）
+            // Split tags (supports comma, Chinese comma, semicolon)
             cachedTags = tag.Split(new[] { ',', '，', '、', ';', '；' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(t => t.Trim())
                 .Where(t => !string.IsNullOrEmpty(t))
@@ -74,21 +74,21 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 计算与上下文的相关性分数（标签匹配 + 内容匹配）
+        /// Calculate relevance score with context (tag match + content match)
         /// </summary>
         public float CalculateRelevanceScore(List<string> contextKeywords)
         {
             if (!isEnabled)
                 return 0f;
 
-            // 基础分：基于重要性
+            // Base score: based on importance
             float baseScore = importance * KnowledgeWeights.BaseScore;
 
-            // 如果无上下文，只返回基础分
+            // If no context, return base score
             if (contextKeywords == null || contextKeywords.Count == 0)
                 return baseScore;
 
-            // 1. 标签匹配（粗略分类）
+            // 1. Tag match (rough classification)
             var tags = GetTags();
             int tagMatchCount = 0;
             
@@ -98,24 +98,24 @@ namespace RimTalk.Memory
                 {
                     foreach (var keyword in contextKeywords)
                     {
-                        // 标签和关键词互相包含即算匹配
+                        // Tag and keyword mutually contain, counted as match
                         if (tag.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
                             keyword.IndexOf(tag, StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             tagMatchCount++;
-                            break; // 每个标签最多匹配一次
+                            break; // Each tag matches at most once
                         }
                     }
                 }
             }
 
-            // 2. 内容匹配（精确匹配）
+            // 2. Content match (exact match)
             int contentMatchCount = 0;
             if (!string.IsNullOrEmpty(content))
             {
                 foreach (var keyword in contextKeywords)
                 {
-                    // 直接在内容中查找关键词
+                    // Directly find keyword in content
                     if (content.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         contentMatchCount++;
@@ -123,11 +123,11 @@ namespace RimTalk.Memory
                 }
             }
 
-            // 计算匹配率和匹配分
+            // Calculate match rate and match score
             float tagMatchRate = tags.Count > 0 ? (float)tagMatchCount / tags.Count : 0f;
-            float contentMatchScore = Math.Min(contentMatchCount * 0.05f, 0.5f); // 每个匹配+0.05，最高0.5
+            float contentMatchScore = Math.Min(contentMatchCount * 0.05f, 0.5f); // Each match +0.05, max 0.5
 
-            // 综合评分
+            // Comprehensive score
             float tagPart = tagMatchRate * importance * KnowledgeWeights.TagWeight;
             float contentPart = contentMatchScore * importance;
             float totalScore = baseScore + tagPart + contentPart;
@@ -136,7 +136,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 计算与上下文的相关性分数（带详细信息）- 用于调试
+        /// Calculate relevance score with details (for debug)
         /// </summary>
         public KnowledgeScoreDetail CalculateRelevanceScoreWithDetails(List<string> contextKeywords)
         {
@@ -149,22 +149,22 @@ namespace RimTalk.Memory
             if (!isEnabled)
             {
                 detail.TotalScore = 0f;
-                detail.FailReason = "常识已禁用";
+                detail.FailReason = "Knowledge disabled";
                 return detail;
             }
 
-            // 基础分
+            // Base score
             float baseScore = importance * KnowledgeWeights.BaseScore;
             detail.ImportanceScore = importance;
 
             if (contextKeywords == null || contextKeywords.Count == 0)
             {
                 detail.TotalScore = baseScore;
-                detail.FailReason = "无上下文关键词";
+                detail.FailReason = "No context keywords";
                 return detail;
             }
 
-            // 1. 标签匹配
+            // 1. Tag match
             var tags = GetTags();
             var matchedTags = new List<string>();
             
@@ -188,7 +188,7 @@ namespace RimTalk.Memory
             detail.MatchedTags = matchedTags;
             detail.TagScore = tagMatchRate;
 
-            // 2. 内容匹配
+            // 2. Content match
             var matchedKeywords = new List<string>();
             if (!string.IsNullOrEmpty(content))
             {
@@ -205,34 +205,34 @@ namespace RimTalk.Memory
             detail.MatchedKeywords = matchedKeywords;
             detail.KeywordMatchCount = matchedKeywords.Count;
 
-            // 综合评分
+            // Comprehensive score
             float tagPart = tagMatchRate * importance * KnowledgeWeights.TagWeight;
             float contentPart = contentMatchScore * importance;
             float totalScore = baseScore + tagPart + contentPart;
             
             detail.TotalScore = totalScore;
-            detail.JaccardScore = 0f; // 不再使用
+            detail.JaccardScore = 0f; // Not used anymore
             
             if (matchedTags.Count == 0 && matchedKeywords.Count == 0)
             {
-                detail.FailReason = $"标签'{string.Join(",", tags)}'和内容均未匹配";
+                detail.FailReason = $"Tags '{string.Join(",", tags)}' and content not matched";
             }
             else if (matchedTags.Count == 0)
             {
-                detail.FailReason = $"仅内容匹配({matchedKeywords.Count}个关键词)";
+                detail.FailReason = $"Only content matched ({matchedKeywords.Count} keywords)";
             }
             else if (matchedKeywords.Count == 0)
             {
-                detail.FailReason = $"仅标签匹配({matchedTags.Count}/{tags.Count})";
+                detail.FailReason = $"Only tags matched ({matchedTags.Count}/{tags.Count})";
             }
             
             return detail;
         }
         
         /// <summary>
-        /// 格式化为导出格式（包含重要性）
-        /// 格式: [标签|重要性]内容
-        /// 例如: [规则|0.9]回复控制在80字以内
+        /// Format for export (includes importance)
+        /// Format: [Tag|Importance]Content
+        /// Example: [Rule|0.9]Reply within 80 characters
         /// </summary>
         public string FormatForExport()
         {
@@ -246,7 +246,7 @@ namespace RimTalk.Memory
     }
 
     /// <summary>
-    /// 常识库管理器
+    /// Common Knowledge Library Manager
     /// </summary>
     public class CommonKnowledgeLibrary : IExposable
     {
@@ -265,7 +265,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 添加常识
+        /// Add knowledge
         /// </summary>
         public void AddEntry(string tag, string content)
         {
@@ -274,7 +274,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 添加常识
+        /// Add knowledge
         /// </summary>
         public void AddEntry(CommonKnowledgeEntry entry)
         {
@@ -285,7 +285,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 移除常识
+        /// Remove knowledge
         /// </summary>
         public void RemoveEntry(CommonKnowledgeEntry entry)
         {
@@ -293,7 +293,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 清空常识库
+        /// Clear knowledge base
         /// </summary>
         public void Clear()
         {
@@ -301,8 +301,8 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 从文本导入常识
-        /// 格式: [标签]内容\n[标签]内容
+        /// Import knowledge from text
+        /// Format: [Tag]Content\n[Tag]Content
         /// </summary>
         public int ImportFromText(string text, bool clearExisting = false)
         {
@@ -321,7 +321,7 @@ namespace RimTalk.Memory
                 if (string.IsNullOrEmpty(trimmedLine))
                     continue;
 
-                // 解析格式: [标签]内容
+                // Parse format: [Tag]Content
                 var entry = ParseLine(trimmedLine);
                 if (entry != null)
                 {
@@ -334,58 +334,58 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 解析单行文本
-        /// 支持格式:
-        /// 1. [标签|重要性]内容  -> 新格式，带重要性
-        /// 2. [标签]内容          -> 旧格式，默认重要性0.5
-        /// 3. 纯文本              -> 默认标签"通用"，重要性0.5
+        /// Parse single line of text
+        /// Supported formats:
+        /// 1. [Tag|Importance]Content  -> New format, with importance
+        /// 2. [Tag]Content             -> Old format, default importance 0.5
+        /// 3. Plain text               -> Default tag "General", importance 0.5
         /// </summary>
         private CommonKnowledgeEntry ParseLine(string line)
         {
             if (string.IsNullOrEmpty(line))
                 return null;
 
-            // 查找 [标签]
+            // Find [Tag]
             int tagStart = line.IndexOf('[');
             int tagEnd = line.IndexOf(']');
 
             if (tagStart == -1 || tagEnd == -1 || tagEnd <= tagStart)
             {
-                // 没有标签，整行作为内容，默认重要性0.5
-                return new CommonKnowledgeEntry("通用", line) { importance = 0.5f };
+                // No tag, whole line as content, default importance 0.5
+                return new CommonKnowledgeEntry("General", line) { importance = 0.5f };
             }
 
-            // 提取标签部分
+            // Extract tag part
             string tagPart = line.Substring(tagStart + 1, tagEnd - tagStart - 1).Trim();
             string content = line.Substring(tagEnd + 1).Trim();
 
             if (string.IsNullOrEmpty(content))
                 return null;
 
-            // 解析标签和重要性
+            // Parse tag and importance
             string tag;
-            float importance = 0.5f; // 默认重要性
+            float importance = 0.5f; // Default importance
 
-            // 检查是否包含重要性 (格式: 标签|0.8)
+            // Check for importance (format: Tag|0.8)
             int pipeIndex = tagPart.IndexOf('|');
             if (pipeIndex > 0)
             {
                 tag = tagPart.Substring(0, pipeIndex).Trim();
                 string importanceStr = tagPart.Substring(pipeIndex + 1).Trim();
                 
-                // 尝试解析重要性
+                // Try to parse importance
                 if (!float.TryParse(importanceStr, out importance))
                 {
-                    importance = 0.5f; // 解析失败，使用默认值
+                    importance = 0.5f; // Parse failed, use default
                     Log.Warning($"[CommonKnowledge] Failed to parse importance '{importanceStr}' in line: {line.Substring(0, Math.Min(50, line.Length))}");
                 }
                 
-                // 限制重要性范围 [0, 1]
+                // Clamp importance [0, 1]
                 importance = Math.Max(0f, Math.Min(1f, importance));
             }
             else
             {
-                // 旧格式，没有重要性
+                // Old format, no importance
                 tag = tagPart;
             }
 
@@ -393,7 +393,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 导出为文本
+        /// Export to text
         /// </summary>
         public string ExportToText()
         {
@@ -411,7 +411,7 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 动态注入常识到提示词
+        /// Dynamically inject knowledge into prompt
         /// </summary>
         public string InjectKnowledge(string context, int maxEntries = 5)
         {
@@ -419,8 +419,8 @@ namespace RimTalk.Memory
         }
 
         /// <summary>
-        /// 动态注入常识（带详细评分信息）- 用于预览
-        /// 增强版：支持角色关键词注入
+        /// Dynamically inject knowledge (with detailed score info) - for preview
+        /// Enhanced: supports pawn keyword injection
         /// </summary>
         public string InjectKnowledgeWithDetails(string context, int maxEntries, out List<KnowledgeScore> scores, Verse.Pawn currentPawn = null, Verse.Pawn targetPawn = null)
         {
@@ -428,7 +428,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 动态注入常识（带详细评分信息和关键词信息）- 用于预览器
+        /// Dynamically inject knowledge (with detailed score and keyword info) - for previewer
         /// </summary>
         public string InjectKnowledgeWithDetails(string context, int maxEntries, out List<KnowledgeScore> scores, out KeywordExtractionInfo keywordInfo, Verse.Pawn currentPawn = null, Verse.Pawn targetPawn = null)
         {
@@ -436,8 +436,8 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 动态注入常识（完整版 - 带所有调试信息）
-        /// 支持双Pawn关键词提取：当前角色 + 交互对象
+        /// Dynamically inject knowledge (full version - with all debug info)
+        /// Supports dual pawn keyword extraction: current pawn + interaction target
         /// </summary>
         public string InjectKnowledgeWithDetails(string context, int maxEntries, out List<KnowledgeScore> scores, out List<KnowledgeScoreDetail> allScores, out KeywordExtractionInfo keywordInfo, Verse.Pawn currentPawn = null, Verse.Pawn targetPawn = null)
         {
@@ -448,13 +448,13 @@ namespace RimTalk.Memory
             if (entries.Count == 0)
                 return string.Empty;
 
-            // 提取上下文关键词
+            // Extract context keywords
             List<string> contextKeywords = ExtractContextKeywords(context);
             keywordInfo.ContextKeywords = new List<string>(contextKeywords);
             
             int totalPawnKeywords = 0;
             
-            // 添加当前角色关键词
+            // Add current pawn keywords
             if (currentPawn != null)
             {
                 int beforeCount = contextKeywords.Count;
@@ -468,7 +468,7 @@ namespace RimTalk.Memory
                 totalPawnKeywords += contextKeywords.Count - beforeCount;
             }
             
-            // 添加目标角色关键词（如果存在）
+            // Add target pawn keywords (if exists)
             if (targetPawn != null && targetPawn != currentPawn)
             {
                 int beforeCount = contextKeywords.Count;
@@ -478,7 +478,7 @@ namespace RimTalk.Memory
                     Log.Message($"[Knowledge] Extracting keywords for target pawn: {targetPawn.LabelShort}");
                 }
                 
-                // 提取目标关键词，但不记录到PawnInfo（避免混淆）
+                // Extract target keywords, but do not record to PawnInfo (avoid confusion)
                 ExtractPawnKeywordsWithDetails(contextKeywords, targetPawn);
                 totalPawnKeywords += contextKeywords.Count - beforeCount;
                 
@@ -491,17 +491,17 @@ namespace RimTalk.Memory
             keywordInfo.TotalKeywords = contextKeywords.Count;
             keywordInfo.PawnKeywordsCount = totalPawnKeywords;
 
-            // 获取阈值设置
+            // Get threshold setting
             float threshold = RimTalk.MemoryPatch.RimTalkMemoryPatchMod.Settings?.knowledgeScoreThreshold ?? 0.1f;
 
-            // 计算每个常识的相关性分数（包括详细信息）
+            // Calculate relevance score for each knowledge (including detailed info)
             allScores = entries
                 .Where(e => e.isEnabled)
                 .Select(e => e.CalculateRelevanceScoreWithDetails(contextKeywords))
                 .OrderByDescending(se => se.TotalScore)
                 .ToList();
             
-            // 过滤并获取前N条
+            // Filter and get top N
             var scoredEntries = allScores
                 .Where(se => se.TotalScore >= threshold)
                 .Take(maxEntries)
@@ -514,7 +514,7 @@ namespace RimTalk.Memory
 
             scores = scoredEntries;
 
-            // 如果没有常识达到阈值，返回null
+            // If no knowledge meets threshold, return null
             if (scoredEntries.Count == 0)
             {
                 if (Prefs.DevMode)
@@ -524,7 +524,7 @@ namespace RimTalk.Memory
                 return null;
             }
 
-            // 格式化为system rule的简洁格式
+            // Format as concise system rule
             var sb = new StringBuilder();
 
             int index = 1;
@@ -539,7 +539,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 提取角色关键词（带详细信息）- 用于调试预览
+        /// Extract pawn keywords (with details) - for debug preview
         /// </summary>
         private PawnKeywordInfo ExtractPawnKeywordsWithDetails(List<string> keywords, Verse.Pawn pawn)
         {
@@ -553,7 +553,7 @@ namespace RimTalk.Memory
 
             try
             {
-                // 1. 名字
+                // 1. Name
                 if (!string.IsNullOrEmpty(pawn.Name?.ToStringShort))
                 {
                     var name = pawn.Name.ToStringShort;
@@ -561,7 +561,7 @@ namespace RimTalk.Memory
                     info.NameKeywords.Add(name);
                 }
 
-                // 2. 年龄段
+                // 2. Age group
                 var ageLabel = GetAgeLabel(pawn);
                 if (!string.IsNullOrEmpty(ageLabel))
                 {
@@ -575,31 +575,24 @@ namespace RimTalk.Memory
                     
                     if (ageYears < 3f)
                     {
-                        AddAndRecord("婴儿", keywords, info.AgeKeywords);
-                        AddAndRecord("宝宝", keywords, info.AgeKeywords);
-                        AddAndRecord("小宝", keywords, info.AgeKeywords);
-                        AddAndRecord("baby", keywords, info.AgeKeywords);
+                        AddAndRecord("Baby", keywords, info.AgeKeywords);
+                        AddAndRecord("Infant", keywords, info.AgeKeywords);
                     }
                     else if (ageYears < 13f)
                     {
-                        AddAndRecord("儿童", keywords, info.AgeKeywords);
-                        AddAndRecord("小孩", keywords, info.AgeKeywords);
-                        AddAndRecord("孩子", keywords, info.AgeKeywords);
-                        AddAndRecord("child", keywords, info.AgeKeywords);
+                        AddAndRecord("Child", keywords, info.AgeKeywords);
                     }
                     else if (ageYears < 18f)
                     {
-                        AddAndRecord("青少年", keywords, info.AgeKeywords);
-                        AddAndRecord("teenager", keywords, info.AgeKeywords);
+                        AddAndRecord("Teenager", keywords, info.AgeKeywords);
                     }
                     else
                     {
-                        AddAndRecord("成人", keywords, info.AgeKeywords);
-                        AddAndRecord("adult", keywords, info.AgeKeywords);
+                        AddAndRecord("Adult", keywords, info.AgeKeywords);
                     }
                 }
 
-                // 3. 性别
+                // 3. Gender
                 if (pawn.gender != null)
                 {
                     var genderLabel = pawn.gender.GetLabel();
@@ -607,14 +600,14 @@ namespace RimTalk.Memory
                     info.GenderKeywords.Add(genderLabel);
                 }
 
-                // 4. 种族
+                // 4. Race
                 if (pawn.def != null)
                 {
                     keywords.Add(pawn.def.label);
                     info.RaceKeywords.Add(pawn.def.label);
                 }
 
-                // 5. 特质
+                // 5. Traits
                 if (pawn.story?.traits != null)
                 {
                     foreach (var trait in pawn.story.traits.allTraits)
@@ -627,7 +620,7 @@ namespace RimTalk.Memory
                     }
                 }
                 
-                // 6. 技能
+                // 6. Skills
                 if (pawn.skills != null)
                 {
                     foreach (var skillRecord in pawn.skills.skills)
@@ -640,61 +633,61 @@ namespace RimTalk.Memory
                             keywords.Add(skillRecord.def.label);
                             info.SkillKeywords.Add(skillRecord.def.label);
                             
-                            // 添加技能+等级组合
+                            // Add skill+level combo
                             int level = skillRecord.Level;
-                            string skillWithLevel = $"{skillRecord.def.label}{level}级";
+                            string skillWithLevel = $"{skillRecord.def.label} Lv{level}";
                             keywords.Add(skillWithLevel);
                             info.SkillKeywords.Add(skillWithLevel);
                             
-                            // 添加等级数字
-                            keywords.Add($"{level}级");
-                            info.SkillLevelKeywords.Add($"{level}级");
+                            // Add level number
+                            keywords.Add($"Lv{level}");
+                            info.SkillLevelKeywords.Add($"Lv{level}");
                         }
                         
                         int level2 = skillRecord.Level;
                         if (level2 >= 15)
                         {
-                            AddAndRecord("专家", keywords, info.SkillLevelKeywords);
-                            AddAndRecord("精通", keywords, info.SkillLevelKeywords);
+                            AddAndRecord("Expert", keywords, info.SkillLevelKeywords);
+                            AddAndRecord("Master", keywords, info.SkillLevelKeywords);
                         }
                         else if (level2 >= 10)
                         {
-                            AddAndRecord("熟练", keywords, info.SkillLevelKeywords);
-                            AddAndRecord("精通", keywords, info.SkillLevelKeywords);
+                            AddAndRecord("Proficient", keywords, info.SkillLevelKeywords);
+                            AddAndRecord("Master", keywords, info.SkillLevelKeywords);
                         }
                         else if (level2 >= 6)
                         {
-                            AddAndRecord("良好", keywords, info.SkillLevelKeywords);
+                            AddAndRecord("Good", keywords, info.SkillLevelKeywords);
                         }
                         else if (level2 >= 3)
                         {
-                            AddAndRecord("基础", keywords, info.SkillLevelKeywords);
+                            AddAndRecord("Basic", keywords, info.SkillLevelKeywords);
                         }
                     }
                 }
                 
-                // 7. 健康状况
+                // 7. Health status
                 if (pawn.health != null)
                 {
                     if (pawn.health.hediffSet.GetInjuredParts().Any())
                     {
-                        AddAndRecord("受伤", keywords, info.HealthKeywords);
-                        AddAndRecord("伤势", keywords, info.HealthKeywords);
+                        AddAndRecord("Injured", keywords, info.HealthKeywords);
+                        AddAndRecord("Wound", keywords, info.HealthKeywords);
                     }
                     
                     if (pawn.health.hediffSet.HasNaturallyHealingInjury())
                     {
-                        AddAndRecord("恢复中", keywords, info.HealthKeywords);
+                        AddAndRecord("Recovering", keywords, info.HealthKeywords);
                     }
                     
                     if (!pawn.health.HasHediffsNeedingTend() && pawn.health.capacities.CapableOf(RimWorld.PawnCapacityDefOf.Moving))
                     {
-                        AddAndRecord("健康", keywords, info.HealthKeywords);
-                        AddAndRecord("良好", keywords, info.HealthKeywords);
+                        AddAndRecord("Healthy", keywords, info.HealthKeywords);
+                        AddAndRecord("Good", keywords, info.HealthKeywords);
                     }
                 }
                 
-                // 8. 关系
+                // 8. Relationships
                 if (pawn.relations != null)
                 {
                     var relatedPawns = pawn.relations.RelatedPawns;
@@ -719,7 +712,7 @@ namespace RimTalk.Memory
                     }
                 }
                 
-                // 9. 成年背景
+                // 9. Adulthood backstory
                 if (pawn.story?.Adulthood != null)
                 {
                     string backstoryTitle = pawn.story.Adulthood.TitleShortFor(pawn.gender);
@@ -740,7 +733,7 @@ namespace RimTalk.Memory
                     }
                 }
                 
-                // 10. 童年背景
+                // 10. Childhood backstory
                 if (pawn.story?.Childhood != null)
                 {
                     string childhoodTitle = pawn.story.Childhood.TitleShortFor(pawn.gender);
@@ -775,7 +768,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 添加关键词并记录（避免重复）
+        /// Add keyword and record (avoid duplicates)
         /// </summary>
         private void AddAndRecord(string keyword, List<string> allKeywords, List<string> categoryKeywords)
         {
@@ -790,7 +783,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 提取上下文关键词（简单的中文分词）
+        /// Extract context keywords (simple Chinese word segmentation)
         /// </summary>
         private List<string> ExtractContextKeywords(string text)
         {
@@ -799,14 +792,14 @@ namespace RimTalk.Memory
 
             var keywords = new HashSet<string>();
 
-            // 简单的中文关键词提取（2-4字词语）
+            // Simple Chinese keyword extraction (2-4 character words)
             for (int length = 2; length <= 4; length++)
             {
                 for (int i = 0; i <= text.Length - length; i++)
                 {
                     string word = text.Substring(i, length);
                     
-                    // 过滤纯符号和空白
+                    // Filter out pure symbols and whitespace
                     if (word.Any(c => char.IsLetterOrDigit(c)))
                     {
                         keywords.Add(word);
@@ -814,12 +807,12 @@ namespace RimTalk.Memory
                 }
             }
 
-            // 限制关键词数量
+            // Limit keyword count
             return keywords.Take(20).ToList();
         }
         
         /// <summary>
-        /// 获取年龄标签
+        /// Get age label
         /// </summary>
         private string GetAgeLabel(Verse.Pawn pawn)
         {
@@ -830,10 +823,10 @@ namespace RimTalk.Memory
             
             if (pawn.RaceProps != null && pawn.RaceProps.Humanlike)
             {
-                if (age < 3f) return "婴儿";
-                if (age < 13f) return "儿童";
-                if (age < 18f) return "青少年";
-                return "成人";
+                if (age < 3f) return "Infant";
+                if (age < 13f) return "Child";
+                if (age < 18f) return "Teenager";
+                return "Adult";
             }
 
             return null;
@@ -841,7 +834,7 @@ namespace RimTalk.Memory
     }
 
     /// <summary>
-    /// 常识评分
+    /// Knowledge Score
     /// </summary>
     public class KnowledgeScore
     {
@@ -850,7 +843,7 @@ namespace RimTalk.Memory
     }
     
     /// <summary>
-    /// 常识评分详细信息（用于调试预览）
+    /// Knowledge Score Details (for debug preview)
     /// </summary>
     public class KnowledgeScoreDetail
     {
@@ -867,7 +860,7 @@ namespace RimTalk.Memory
     }
     
     /// <summary>
-    /// 关键词提取信息
+    /// Keyword Extraction Info
     /// </summary>
     public class KeywordExtractionInfo
     {
@@ -878,7 +871,7 @@ namespace RimTalk.Memory
     }
     
     /// <summary>
-    /// 角色关键词详细信息
+    /// Pawn Keyword Details
     /// </summary>
     public class PawnKeywordInfo
     {
@@ -898,18 +891,18 @@ namespace RimTalk.Memory
     }
     
     /// <summary>
-    /// 常识库评分权重配置
+    /// Knowledge Base Score Weights Config
     /// </summary>
     public static class KnowledgeWeights
     {
-        public static float BaseScore = 0.05f;          // 基础分系数（重要性 * 0.05）
-        public static float JaccardWeight = 0.7f;       // Jaccard相似度权重（对应UI中的"重要性"）
-        public static float TagWeight = 0.3f;           // 标签匹配权重
-        public static float MatchCountBonus = 0.08f;    // 每个匹配关键词加分（固定值）
-        public static float KeywordWeight = 0.5f;       // 关键词匹配权重（可选）
+        public static float BaseScore = 0.05f;          // Base score coefficient (importance * 0.05)
+        public static float JaccardWeight = 0.7f;       // Jaccard similarity weight (corresponds to UI "importance")
+        public static float TagWeight = 0.3f;           // Tag match weight
+        public static float MatchCountBonus = 0.08f;    // Bonus per matched keyword (fixed value)
+        public static float KeywordWeight = 0.5f;       // Keyword match weight (optional)
         
         /// <summary>
-        /// 从设置中加载权重
+        /// Load weights from settings
         /// </summary>
         public static void LoadFromSettings(RimTalk.MemoryPatch.RimTalkMemoryPatchSettings settings)
         {
@@ -927,7 +920,7 @@ namespace RimTalk.Memory
         }
         
         /// <summary>
-        /// 重置为默认值
+        /// Reset to default values
         /// </summary>
         public static void ResetToDefault()
         {
